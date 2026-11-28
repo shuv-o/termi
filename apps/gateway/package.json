@@ -27,7 +27,7 @@
         "eslint": "^9.39.2",
         "tsx": "^4.23.15",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.72.1",
-        "vitest": "^5.1.0"
+        "typescript-eslint": "^8.74.0",
+        "vitest": "^5.1.2"
     }
 }
