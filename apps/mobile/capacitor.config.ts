@@ -1,12 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
-// The Capacitor CLI evaluates this file in Node. It usually runs as CJS
-// (so __dirname exists); fall back to import.meta.url if ever loaded as ESM.
-// @ts-ignore
-const here = typeof __dirname !== 'undefined' ? __dirname : dirname(fileURLToPath(import.meta.url));
+// The Capacitor CLI transpiles this file to CommonJS and evaluates it, so
+// __dirname exists. Don't use ESM-only syntax (import-dot-meta) here: Node's
+// syntax detection would then run the transpiled output as ESM, where `exports`
+// is undefined and loading the config fails.
+const here = __dirname;
 
 // Server URL is baked at build time, mirroring the Electron shell.
 // Resolution order:
