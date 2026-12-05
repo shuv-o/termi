@@ -48,7 +48,7 @@
         "electron-updater": "^6.8.11",
         "electron-webauthn": "~1.4.0",
         "node-pty": "^1.1.0",
-        "sharp": "0.35.5"
+        "sharp": "0.35.6"
     },
     "overrides": {
         "@peculiar/asn1-schema": "2.11.1",
@@ -66,11 +66,11 @@
     },
     "devDependencies": {
         "@electron/rebuild": "^4.2.1",
-        "concurrently": "^10.0.6",
-        "electron": "^45.2.3",
+        "concurrently": "^10.1.0",
+        "electron": "^45.6.0",
         "electron-builder": "^26.18.0",
         "esbuild": "^0.28.1",
-        "eslint-config-prettier": "^10.1.8",
+        "eslint-config-prettier": "^10.1.9",
         "prettier": "^3.9.10",
         "typescript": "^6.0.3"
     },
