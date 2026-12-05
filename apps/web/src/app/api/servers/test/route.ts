@@ -263,7 +263,10 @@ export async function POST(request: Request) {
 
     if (isSSH && username) {
         const result = await sshAuthTest({
-            host,
+            // Direct: the address that passed the SSRF check, not the name again
+            // (a second lookup could answer with a private address). Through a
+            // jump host the bastion resolves the name itself.
+            host: jump ? host : dialAddress,
             port,
             username,
             password,
