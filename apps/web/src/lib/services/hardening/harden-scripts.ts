@@ -17,6 +17,8 @@
  * If Termi dies at any point, the server restores itself.
  */
 
+import { isIP } from 'node:net';
+
 export const ROLLBACK_SECONDS = 300;
 const BACKUP_ROOT = '/var/backups/termi-hardening';
 export const DROPIN_PATH = '/etc/ssh/sshd_config.d/00-termi-hardening.conf';
@@ -441,7 +443,18 @@ export interface ExtrasScriptInput {
     ignoreIps: string[];
 }
 
-const IP = /^[0-9a-fA-F:.]{2,45}$/;
+/**
+ * An address fail2ban may ignore: a plain IP or a CIDR range, nothing else.
+ * These values end up inside a shell heredoc, so only exact addresses pass.
+ */
+export function isIgnorableAddress(value: string): boolean {
+    const [ip, prefix, ...rest] = value.trim().split('/');
+    const family = isIP(ip);
+    if (!family || rest.length) return false;
+    if (prefix === undefined) return true;
+    if (!/^\d{1,3}$/.test(prefix)) return false;
+    return Number(prefix) <= (family === 4 ? 32 : 128);
+}
 
 /** Steps that cannot lock anyone out — run after the new login is committed. */
 export function buildExtrasScript(input: ExtrasScriptInput): string {
@@ -449,7 +462,8 @@ export function buildExtrasScript(input: ExtrasScriptInput): string {
     if (!Number.isInteger(input.sshPort) || input.sshPort < 1 || input.sshPort > 65535) {
         throw new HardeningInputError('Invalid SSH port');
     }
-    const ignore = ['127.0.0.1/8', '::1', ...input.ignoreIps.filter((ip) => IP.test(ip))].join(' ');
+    const extra = input.ignoreIps.map((ip) => ip.trim()).filter(isIgnorableAddress);
+    const ignore = [...new Set(['127.0.0.1/8', '::1', ...extra])].join(' ');
     const B = `${BACKUP_ROOT}/${input.runId}`;
 
     const fail2ban = !input.fail2ban

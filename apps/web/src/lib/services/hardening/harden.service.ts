@@ -35,6 +35,22 @@ import {
     type FirewallTool,
 } from './harden-scripts';
 
+/**
+ * Addresses fail2ban must never ban. The hardening connection comes from this
+ * web app, but terminals come from the gateway, which may reach the server from
+ * another public address: banning it locks every Termi session out for an hour
+ * after a few failed logins (e.g. a terminal reconnecting with the old
+ * credentials). `GATEWAY_EGRESS_IPS` lists the gateway's outgoing addresses
+ * (IPs or CIDR ranges, comma- or space-separated); invalid entries are dropped
+ * by `buildExtrasScript`.
+ */
+export function fail2banIgnoreList(
+    clientIp: string,
+    gatewayEgress = process.env.GATEWAY_EGRESS_IPS ?? '',
+): string[] {
+    return [clientIp, ...gatewayEgress.split(/[\s,]+/)].map((s) => s.trim()).filter(Boolean);
+}
+
 export interface HardenTarget {
     host: string;
     port: number;
@@ -535,7 +551,7 @@ export async function hardenServer(
         if (options.fail2ban || options.autoUpdates) {
             if (options.fail2ban) emit('fail2ban', 'running');
             if (options.autoUpdates) emit('updates', 'running');
-            const ignoreIps = [clientIp].filter(Boolean);
+            const ignoreIps = fail2banIgnoreList(clientIp);
             const extras = await runAsRoot(
                 newClient,
                 newElev,

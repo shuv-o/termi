@@ -15,6 +15,7 @@ import {
     buildRollbackNowScript,
     generatePassword,
     HardeningInputError,
+    isIgnorableAddress,
 } from './harden-scripts';
 
 const dir = mkdtempSync(join(tmpdir(), 'termi-harden-'));
@@ -171,6 +172,38 @@ describe('generated scripts', () => {
         });
         expect(s).toContain('ignoreip = 127.0.0.1/8 ::1 203.0.113.7');
         expect(s).not.toContain('rm -rf');
+    });
+
+    it('ignores the gateway as well: IPs and CIDR ranges, each once', () => {
+        const s = buildExtrasScript({
+            runId: base.runId,
+            family: 'debian',
+            fail2ban: true,
+            autoUpdates: false,
+            sshPort: 22,
+            ignoreIps: ['203.0.113.7', ' 198.51.100.0/24', '2001:db8::/48', '203.0.113.7'],
+        });
+        expect(s).toContain(
+            'ignoreip = 127.0.0.1/8 ::1 203.0.113.7 198.51.100.0/24 2001:db8::/48\n',
+        );
+    });
+
+    it('accepts only exact addresses and ranges for fail2ban', () => {
+        for (const ok of ['203.0.113.7', '10.0.0.0/8', '::1', '2001:db8::/128', '0.0.0.0/0'])
+            expect(isIgnorableAddress(ok), ok).toBe(true);
+        for (const bad of [
+            '',
+            'gateway.example',
+            '203.0.113.7/33',
+            '2001:db8::/129',
+            '203.0.113.7/24/1',
+            '203.0.113.7/-1',
+            '203.0.113.7/ 8',
+            '203.0.113.7;id',
+            '203.0.113.7\nrm -rf /',
+            '::1$(id)',
+        ])
+            expect(isIgnorableAddress(bad), bad).toBe(false);
     });
 
     it('covers every firewall tool, mode and port combination as valid sh', () => {
