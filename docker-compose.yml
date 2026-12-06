@@ -135,6 +135,7 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
       ALLOW_PRIVATE_NETWORKS: ${ALLOW_PRIVATE_NETWORKS:-false}
+      GATEWAY_EGRESS_IPS: ${GATEWAY_EGRESS_IPS:-}
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: 1
     networks:
