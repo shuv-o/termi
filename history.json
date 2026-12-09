@@ -698,5 +698,30 @@
       "watchers": 0,
       "openIssues": 0
     }
+  },
+  {
+    "date": "2026-12-09",
+    "docker": {
+      "shuvoo/termi-web": 1239,
+      "shuvoo/termi-gateway": 1327
+    },
+    "desktop": {
+      "installers": {
+        "total": 225,
+        "macX64": 24,
+        "macArm64": 70,
+        "windows": 51,
+        "linuxX64": 65,
+        "linuxArm64": 15
+      },
+      "updateChecks": 347,
+      "latestRelease": "v1.2.2"
+    },
+    "github": {
+      "stars": 10,
+      "forks": 1,
+      "watchers": 0,
+      "openIssues": 0
+    }
   }
 ]
