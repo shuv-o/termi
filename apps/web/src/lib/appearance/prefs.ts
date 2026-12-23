@@ -39,11 +39,11 @@ export const TERMINAL_FONTS = [
 export const CURSOR_STYLES = ['block', 'bar', 'underline'] as const;
 /** Every page the menu can show, in the default order. */
 export const MENU_ITEMS = [
+    'local',
     'servers',
     'connections',
     'active',
     'workspaces',
-    'local',
     'serial',
     'keys',
     'snippets',
@@ -107,22 +107,22 @@ export interface Appearance {
 export const FONT_SIZE = { min: 11, max: 22 } as const;
 export const LINE_HEIGHT = { min: 1, max: 1.6 } as const;
 
-/** What Termi looked like before any of this was configurable. */
+/** What a new account starts with (and "Back to defaults" returns to). */
 export const DEFAULT_APPEARANCE: Appearance = {
-    theme: 'night',
+    theme: 'system',
     accent: 'blue',
     density: 'comfortable',
     motion: 'full',
     nav: 'sidebar',
-    navSide: 'left',
+    navSide: 'right',
     sessionList: 'tabs',
     openIn: 'tab',
     splitShape: 'columns',
     serverView: 'grid',
-    startPage: 'servers',
+    startPage: 'sessions',
     menu: {
         order: [...MENU_ITEMS],
-        hidden: ['serial'],
+        hidden: [],
         mobile: ['servers', 'connections', 'keys', 'groups', 'settings'],
     },
     terminal: {

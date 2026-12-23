@@ -183,11 +183,11 @@ test('the save endpoint needs a session and cleans what it is sent', async () =>
     });
     expect(res.status()).toBe(200);
     const stored = saved();
-    expect(stored.theme).toBe('night');
+    expect(stored.theme).toBe('system');
     expect(stored.accent).toBe('pink');
     expect(stored.menu.hidden).not.toContain('settings');
     expect(stored.terminal.fontSize).toBe(22);
     // The cookie the server paints from carries only known values.
     const cookie = res.headers()['set-cookie'] ?? '';
-    expect(cookie).toMatch(/termi-ui=night\.pink\.comfortable\.full/);
+    expect(cookie).toMatch(/termi-ui=system\.pink\.comfortable\.full/);
 });

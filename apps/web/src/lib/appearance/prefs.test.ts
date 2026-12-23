@@ -114,12 +114,12 @@ describe('paint cookie', () => {
         } as const;
         expect(decodePaintCookie(encodePaintCookie(paint))).toEqual(paint);
         expect(decodePaintCookie('x.y"><script>')).toEqual({
-            theme: 'night',
+            theme: 'system',
             accent: 'blue',
             density: 'comfortable',
             motion: 'full',
         });
-        expect(decodePaintCookie(undefined).theme).toBe('night');
+        expect(decodePaintCookie(undefined).theme).toBe('system');
     });
 });
 

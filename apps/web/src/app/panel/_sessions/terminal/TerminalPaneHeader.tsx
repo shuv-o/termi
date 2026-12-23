@@ -30,6 +30,7 @@ import { StatusDot, statusColor, statusLabel } from '../status';
 import { HostChip, sshCommand, useCopyToClipboard, type SessionServerMeta } from './ServerMeta';
 import type { Session } from '../sessions-context';
 import type { ShellTab } from './useShells';
+import { middleClickToClose } from '../middle-click';
 
 function ShellTabs({
     shells,
@@ -52,6 +53,7 @@ function ShellTabs({
                     <div
                         key={shell.id}
                         onClick={() => onActivate(shell.id)}
+                        {...(shells.length > 1 ? middleClickToClose(() => onClose(shell.id)) : {})}
                         className={`group flex items-center gap-1.5 px-2.5 py-1 cursor-pointer transition-all shrink-0 rounded-md text-xs whitespace-nowrap select-none ${
                             isShellActive
                                 ? 'bg-primary/15 text-primary ring-1 ring-primary/30 font-semibold'

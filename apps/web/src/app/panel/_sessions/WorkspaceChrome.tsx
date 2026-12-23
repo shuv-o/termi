@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
+import { middleClickToClose } from './middle-click';
 import { Input } from '@/components/ui/input';
 import { StatusDot, statusColor, statusLabel } from './status';
 import type { Session } from './sessions-context';
@@ -165,6 +166,7 @@ export function SessionTabBar({
                     <div
                         key={session.tabId}
                         onClick={() => onSwitchTab(session.tabId)}
+                        {...middleClickToClose(() => onCloseTab(session.tabId))}
                         className={`group relative flex items-center gap-1.5 px-3 py-2 cursor-pointer shrink-0 border-r border-border/50 transition-all max-w-[200px] min-w-[100px] select-none ${
                             isTabActive
                                 ? 'bg-background text-foreground border-t-2 border-t-primary -mt-px font-semibold shadow-sm'
@@ -273,6 +275,7 @@ export function SessionSidebar({
                         <div
                             key={session.tabId}
                             onClick={() => onSwitchTab(session.tabId)}
+                            {...middleClickToClose(() => onCloseSession(session.tabId))}
                             className={`group relative flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer transition-all select-none ${
                                 isActive
                                     ? 'bg-primary/15 border border-primary/30'
