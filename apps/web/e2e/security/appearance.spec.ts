@@ -84,6 +84,7 @@ test('the menu can be rearranged, trimmed, moved and set up for phones', async (
         'Connections',
         'Active connections',
         'Workspaces',
+        'Serial console',
         'Keys & passwords',
         'Snippets',
         'Assistant',

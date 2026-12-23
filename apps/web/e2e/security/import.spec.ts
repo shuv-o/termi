@@ -75,6 +75,9 @@ test('importing an ssh config: preview, hostile hosts refused, keychain login ap
 
 test('the import dialog reads a PuTTY export (UTF-16) and previews it', async ({ page }) => {
     await signInPage(page, 'bob');
+    // A visit starts on Connections by default; after that the server list stays put.
+    await page.goto(`${BASE}/panel`);
+    await page.waitForURL('**/panel/sessions');
     await page.goto(`${BASE}/panel`);
     await page.getByRole('button', { name: 'Import or export servers' }).click();
     await page.getByRole('menuitem', { name: 'Import servers' }).click();
