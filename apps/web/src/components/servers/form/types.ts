@@ -50,6 +50,8 @@ export const protoColors: Record<ProtocolValue, { pill: string; ring: string; ba
 export type RdpSecurity = 'any' | 'rdp' | 'nla' | 'tls';
 /** `securityKey`: a FIDO2 key enrolled on the Keychain page (SSH terminals only). */
 export type AuthMethod = 'password' | 'key' | 'securityKey';
+/** The form's one "Sign in with" choice: an auth method, or a saved login. */
+export type SignInMethod = AuthMethod | 'saved';
 export type TestStatus = 'idle' | 'testing' | 'success' | 'failed';
 
 /** Every field the add/edit server form edits. */

@@ -25,7 +25,7 @@ export default function NewServerPage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    name: form.name,
+                    name: (form.name.trim() || form.host.trim()).slice(0, 100),
                     description: form.description || undefined,
                     groupId: form.groupId || undefined,
                     protocol: form.protocol,
@@ -82,7 +82,7 @@ export default function NewServerPage() {
         <ServerForm
             mode="create"
             state={state}
-            subtitle="Configure a new connection"
+            subtitle="Where it is, how you sign in, and you’re done"
             submitting={saving}
             error={error}
             onSubmit={handleSubmit}

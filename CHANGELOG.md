@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed
+
+- **Adding a server is one short form.** Address, sign-in, name and the connection test sit in a single card, in the order you need them, instead of being spread over several. Paste `root@203.0.113.10:2222` or a whole `ssh` command into the host field and the port and username fill in. The name is optional (it defaults to the host), a private key can be read from any file, and a saved login is one of the sign-in choices. Jump host, key forwarding, connect from, screen size, tags and notes are under More options. Editing a server uses the same form.
+
+### Fixed
+
+- A connection test result no longer stays on screen after you change the username, password or key it was for.
+
 ---
 
 ## [1.2.2] — 2026-11-22

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useCachedFetch } from '@/lib/hooks/useCachedFetch';
 import {
     EMPTY_SERVER_FORM,
@@ -10,10 +10,23 @@ import {
     type KeychainEntry,
     type ProtocolValue,
     type ServerFormValues,
+    type SignInMethod,
     type TestStatus,
 } from './types';
 
-type CredentialSource = 'new' | 'keychain';
+/** Changing any of these makes an earlier connection test meaningless. */
+const TESTED_FIELDS: (keyof ServerFormValues)[] = [
+    'protocol',
+    'host',
+    'port',
+    'username',
+    'authMethod',
+    'password',
+    'privateKey',
+    'passphrase',
+    'certificate',
+    'jumpServerId',
+];
 
 /**
  * Form state shared by the Add Server and Edit Server pages: field values,
@@ -32,7 +45,7 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
     const { data: keychainData } = useCachedFetch<{ entries: KeychainEntry[] }>('/api/keychain');
     const keychainEntries = useMemo(() => keychainData?.entries ?? [], [keychainData]);
 
-    const [credSource, setCredSource] = useState<CredentialSource>('new');
+    const [useSaved, setUseSaved] = useState(false);
     const [selectedKeychainId, setSelectedKeychainId] = useState('');
     const [saveToKeychain, setSaveToKeychain] = useState(false);
     const [keychainLabel, setKeychainLabel] = useState('');
@@ -40,23 +53,54 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
     const [testStatus, setTestStatus] = useState<TestStatus>('idle');
     const [testResult, setTestResult] = useState<{ latency?: number; error?: string } | null>(null);
 
+    /** Bumped whenever a test's answer would no longer describe the form. */
+    const testRun = useRef(0);
+    const resetTest = useCallback(() => {
+        testRun.current++;
+        setTestStatus('idle');
+        setTestResult(null);
+    }, []);
+
     const update = useCallback(
-        (fields: Partial<ServerFormValues>) => setForm((f) => ({ ...f, ...fields })),
-        [],
+        (fields: Partial<ServerFormValues>) => {
+            setForm((f) => ({ ...f, ...fields }));
+            if (TESTED_FIELDS.some((k) => k in fields)) resetTest();
+        },
+        [resetTest],
     );
 
     /** Replaces every field at once — used when edit mode loads the server. */
     const replace = useCallback((values: ServerFormValues) => setForm(values), []);
 
-    const resetTest = useCallback(() => {
-        setTestStatus('idle');
-        setTestResult(null);
-    }, []);
-
     const changeProtocol = useCallback(
         (protocol: ProtocolValue) => {
-            update({ protocol, port: defaultPorts[protocol] });
-            resetTest();
+            const { authMethod } = form;
+            const supported =
+                authMethod === 'password' ||
+                (authMethod === 'key' ? isSshLike(protocol) : protocol === 'SSH');
+            update({
+                protocol,
+                // SSH and SCP are the same server, so a custom port still holds.
+                ...(isSshLike(protocol) && isSshLike(form.protocol)
+                    ? {}
+                    : { port: defaultPorts[protocol] }),
+                // A saved login keeps its own type; only typed-in ones switch.
+                ...(supported || useSaved ? {} : { authMethod: 'password' as const }),
+            });
+        },
+        [form, useSaved, update],
+    );
+
+    const signIn: SignInMethod = useSaved ? 'saved' : form.authMethod;
+    const setSignIn = useCallback(
+        (method: SignInMethod) => {
+            setUseSaved(method === 'saved');
+            if (method !== 'saved') {
+                setSelectedKeychainId('');
+                update({ authMethod: method });
+            } else {
+                resetTest();
+            }
         },
         [update, resetTest],
     );
@@ -66,10 +110,11 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
      * browser; the secret stays on the server, which resolves `keychainId`
      * when the server is saved or tested.
      */
-    const applyKeychain = useCallback(
-        (keychainId: string) => {
-            const entry = keychainEntries.find((k) => k.id === keychainId);
+    const selectKeychain = useCallback(
+        (id: string) => {
+            const entry = keychainEntries.find((k) => k.id === id);
             if (!entry) return;
+            setSelectedKeychainId(id);
             update({
                 username: entry.username,
                 password: '',
@@ -82,8 +127,15 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
     );
 
     /** The keychain entry to send instead of secrets, when one is in use. */
-    const keychainId =
-        credSource === 'keychain' && selectedKeychainId ? selectedKeychainId : undefined;
+    const keychainId = useSaved && selectedKeychainId ? selectedKeychainId : undefined;
+
+    /** Something to pick before this can be saved, which `required` can't check. */
+    const missing =
+        useSaved && !keychainId
+            ? 'Choose a saved login, or sign in another way.'
+            : signIn === 'securityKey' && !form.securityKeyId
+              ? 'Choose a security key, or sign in another way.'
+              : null;
 
     const isSSHProto = isSshLike(form.protocol);
     const hasAuth =
@@ -92,14 +144,20 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
     const canTest = !!(
         form.host.trim() &&
         form.port > 0 &&
-        form.username.trim() &&
-        // A security key needs someone to touch it: there's nobody at a test.
-        form.authMethod !== 'securityKey' &&
-        (!isSSHProto || hasAuth)
+        !missing &&
+        // Only SSH and SCP are tested by signing in; the rest by reaching the
+        // port. A security key needs someone to touch it: nobody is, in a test.
+        (!isSSHProto || (form.username.trim() && signIn !== 'securityKey' && hasAuth))
     );
 
     const runTest = useCallback(async () => {
         if (!canTest) return;
+        const run = ++testRun.current;
+        const settle = (status: TestStatus, result: { latency?: number; error?: string }) => {
+            if (run !== testRun.current) return; // the form changed meanwhile
+            setTestStatus(status);
+            setTestResult(result);
+        };
         setTestStatus('testing');
         setTestResult(null);
         try {
@@ -126,16 +184,10 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
                 }),
             });
             const data = await res.json();
-            if (data.success) {
-                setTestStatus('success');
-                setTestResult({ latency: data.latency });
-            } else {
-                setTestStatus('failed');
-                setTestResult({ error: data.error });
-            }
+            if (data.success) settle('success', { latency: data.latency });
+            else settle('failed', { error: data.error });
         } catch {
-            setTestStatus('failed');
-            setTestResult({ error: 'Network error' });
+            settle('failed', { error: 'Network error' });
         }
     }, [canTest, form, keychainId]);
 
@@ -144,7 +196,8 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
      * for it. Failure is non-fatal — the server save still goes ahead.
      */
     const persistToKeychain = useCallback(async () => {
-        if (credSource !== 'new' || !saveToKeychain || !keychainLabel.trim()) return;
+        if (useSaved || form.authMethod === 'securityKey') return;
+        if (!saveToKeychain || !keychainLabel.trim()) return;
         try {
             await fetch('/api/keychain', {
                 method: 'POST',
@@ -169,7 +222,7 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
         } catch {
             // keychain save failure is non-fatal
         }
-    }, [credSource, saveToKeychain, keychainLabel, form]);
+    }, [useSaved, saveToKeychain, keychainLabel, form]);
 
     return {
         form,
@@ -177,11 +230,11 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
         replace,
         groups,
         keychainEntries,
-        credSource,
-        setCredSource,
+        signIn,
+        setSignIn,
         selectedKeychainId,
-        setSelectedKeychainId,
-        applyKeychain,
+        selectKeychain,
+        missing,
         keychainId,
         saveToKeychain,
         setSaveToKeychain,
@@ -189,7 +242,6 @@ export function useServerForm(initialValues?: Partial<ServerFormValues>) {
         setKeychainLabel,
         persistToKeychain,
         changeProtocol,
-        resetTest,
         isSSHProto,
         canTest,
         testStatus,

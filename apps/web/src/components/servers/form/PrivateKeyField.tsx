@@ -1,145 +1,76 @@
 'use client';
 
-import { useState } from 'react';
-import { FileKey, Key, Upload } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 const KEY_PLACEHOLDER =
     '-----BEGIN OPENSSH PRIVATE KEY-----\n...\n-----END OPENSSH PRIVATE KEY-----';
 
-type KeyInputMethod = 'paste' | 'file';
+/** No private key comes near this; it's a wrong file. */
+const MAX_KEY_BYTES = 64 * 1024;
 
-function MethodToggle({
-    method,
-    onChange,
-}: {
-    method: KeyInputMethod;
-    onChange: (m: KeyInputMethod) => void;
-}) {
-    return (
-        <div className="flex w-fit gap-1 rounded-lg border border-border/50 bg-background/60 p-1">
-            {(['paste', 'file'] as const).map((m) => (
-                <button
-                    key={m}
-                    type="button"
-                    onClick={() => onChange(m)}
-                    className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-                        method === m
-                            ? 'bg-secondary text-foreground shadow-sm'
-                            : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                >
-                    {m === 'paste' ? <Key className="w-3 h-3" /> : <Upload className="w-3 h-3" />}
-                    {m === 'paste' ? 'Paste key' : 'Upload file'}
-                </button>
-            ))}
-        </div>
-    );
-}
-
-function KeyFileDropzone({
-    fileName,
-    onFile,
-}: {
-    fileName: string | null;
-    onFile: (name: string, contents: string) => void;
-}) {
-    return (
-        <div className="space-y-1.5">
-            <Label className="text-xs">Key file (.pem, .ppk)</Label>
-            <label
-                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 transition-colors ${
-                    fileName
-                        ? 'border-success/40 bg-success/5 hover:bg-success/8'
-                        : 'border-border bg-secondary/40 hover:border-border/80 hover:bg-accent/20'
-                }`}
-            >
-                <input
-                    type="file"
-                    accept=".pem,.ppk,application/x-pem-file"
-                    className="sr-only"
-                    onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = (ev) =>
-                            onFile(file.name, (ev.target?.result as string) ?? '');
-                        reader.readAsText(file);
-                    }}
-                />
-                {fileName ? (
-                    <>
-                        <FileKey className="w-5 h-5 text-success" />
-                        <span className="break-all text-center text-xs font-medium text-success">
-                            {fileName}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground">Click to replace</span>
-                    </>
-                ) : (
-                    <>
-                        <Upload className="w-5 h-5 text-muted-foreground" />
-                        <span className="text-center text-xs text-muted-foreground">
-                            Click to select a <span className="font-mono">.pem</span> or{' '}
-                            <span className="font-mono">.ppk</span> file
-                        </span>
-                    </>
-                )}
-            </label>
-        </div>
-    );
-}
-
-/**
- * Private key entry. Create mode offers paste-or-upload; edit mode is
- * paste-only, since a blank field means "keep the stored key".
- */
+/** Private key entry: paste it, or read it from a file into the same box. */
 export function PrivateKeyField({
     value,
     onChange,
-    label,
-    allowFileUpload,
+    stored,
 }: {
     value: string;
     onChange: (v: string) => void;
-    label: React.ReactNode;
-    allowFileUpload: boolean;
+    /** A key is already saved: a blank field keeps it. */
+    stored: boolean;
 }) {
-    const [method, setMethod] = useState<KeyInputMethod>('paste');
-    const [fileName, setFileName] = useState<string | null>(null);
+    const id = useId();
+    const fileRef = useRef<HTMLInputElement>(null);
+    const [error, setError] = useState('');
 
-    const changeMethod = (m: KeyInputMethod) => {
-        setMethod(m);
-        // Switching back to paste clears whatever the file put in the field.
-        if (m === 'paste') {
-            setFileName(null);
-            onChange('');
+    const readFile = async (file: File) => {
+        setError('');
+        if (file.size > MAX_KEY_BYTES) return setError('That file is too big to be a private key.');
+        try {
+            onChange(await file.text());
+        } catch {
+            setError('Could not read that file.');
         }
     };
 
     return (
-        <>
-            {allowFileUpload && <MethodToggle method={method} onChange={changeMethod} />}
-
-            {allowFileUpload && method === 'file' ? (
-                <KeyFileDropzone
-                    fileName={fileName}
-                    onFile={(name, contents) => {
-                        setFileName(name);
-                        onChange(contents);
+        <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-3">
+                <Label htmlFor={id}>Private key</Label>
+                {/* No `accept`: key files such as id_ed25519 have no extension. */}
+                <input
+                    ref={fileRef}
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = ''; // so the same file can be picked again
+                        if (file) void readFile(file);
                     }}
                 />
-            ) : (
-                <div className="space-y-1.5">
-                    <Label className="text-xs">{label}</Label>
-                    <Textarea
-                        value={value}
-                        onChange={(e) => onChange(e.target.value)}
-                        className="min-h-[140px] resize-none font-mono text-xs leading-relaxed"
-                        placeholder={KEY_PLACEHOLDER}
-                    />
-                </div>
-            )}
-        </>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => fileRef.current?.click()}
+                >
+                    <Upload /> Choose file
+                </Button>
+            </div>
+            <Textarea
+                id={id}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                spellCheck={false}
+                autoComplete="off"
+                className="min-h-[120px] resize-y font-mono text-xs leading-relaxed"
+                placeholder={stored ? 'Saved. Leave blank to keep it.' : KEY_PLACEHOLDER}
+            />
+            {error && <p className="text-xs text-danger">{error}</p>}
+        </div>
     );
 }
