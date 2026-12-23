@@ -49,10 +49,12 @@ export function usePanelShell() {
         } catch {
             /* no session storage: still fine to apply once per mount */
         }
-        if (appearance.startPage === 'sessions' && pathname === '/panel') {
+        // The account's choice: on a new device, `appearance` is still the default here.
+        const { startPage } = user.appearance ?? appearance;
+        if (startPage === 'sessions' && pathname === '/panel') {
             router.replace('/panel/sessions');
         }
-    }, [user, appearance.startPage, pathname, router]);
+    }, [user, appearance, pathname, router]);
 
     // True while the on-screen keyboard is open (mobile/PWA). A fixed
     // bottom-0 element stays pinned to the layout viewport, which the keyboard
