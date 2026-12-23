@@ -1,19 +1,19 @@
 # Termi usage statistics
 
-Updated 2026-12-22 from public download counts. Termi itself sends no data anywhere.
+Updated 2026-12-23 from public download counts. Termi itself sends no data anywhere.
 Latest release: v1.2.2
 
 | | Total | Last 7 days | Last 30 days |
 | --- | --- | --- | --- |
-| Docker pulls, web | 1,269 | +0 | +307 |
-| Docker pulls, gateway | 1,369 | +9 | +301 |
-| Desktop installers downloaded | 248 | +11 | +91 |
-| …macOS Intel | 24 | +0 | +3 |
-| …macOS Apple Silicon | 84 | +7 | +27 |
-| …Windows | 53 | +1 | +20 |
-| …Linux x64 | 71 | +3 | +37 |
-| …Linux arm64 | 16 | +0 | +4 |
-| Desktop update checks | 348 | +0 | +89 |
+| Docker pulls, web | 1,269 | +0 | +162 |
+| Docker pulls, gateway | 1,369 | +9 | +167 |
+| Desktop installers downloaded | 249 | +11 | +85 |
+| …macOS Intel | 24 | +0 | +2 |
+| …macOS Apple Silicon | 84 | +6 | +25 |
+| …Windows | 54 | +2 | +19 |
+| …Linux x64 | 71 | +3 | +36 |
+| …Linux arm64 | 16 | +0 | +3 |
+| Desktop update checks | 348 | +0 | +83 |
 | GitHub stars | 11 | +1 | +2 |
 | GitHub forks | 1 | +0 | +0 |
 
@@ -21,8 +21,8 @@ Latest release: v1.2.2
 
 | | Last 7 days | Last 30 days |
 | --- | --- | --- |
-| Page views | 17 (7) | 65 (25) |
-| Clones | 62 (45) | 955 (288) |
+| Page views | 17 (7) | 63 (23) |
+| Clones | 62 (45) | 898 (270) |
 
 In brackets: unique visitors (or cloners) per day, added up.
 
