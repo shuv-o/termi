@@ -36,7 +36,7 @@ export function DisplaySection({
         <div className="space-y-3">
             <p className="text-sm font-medium">Screen size</p>
             <div className="grid gap-3 md:grid-cols-2">
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                     <Label htmlFor="display-width">Width (px)</Label>
                     <Input
                         id="display-width"
@@ -48,7 +48,7 @@ export function DisplaySection({
                         max={7680}
                     />
                 </div>
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                     <Label htmlFor="display-height">Height (px)</Label>
                     <Input
                         id="display-height"
@@ -80,7 +80,7 @@ export function DisplaySection({
                 ))}
             </div>
             {form.protocol === 'RDP' && (
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                     <Label htmlFor="rdp-security">Security mode</Label>
                     <Select
                         value={form.rdpSecurity}
@@ -238,7 +238,7 @@ export function AgentForwardingSection({
             />
             {on && (
                 <>
-                    <div className="space-y-1.5">
+                    <div className="flex flex-col gap-1.5">
                         <p className="text-xs text-muted-foreground">
                             Forwarded: this server&apos;s own login key (if it uses one)
                             {keys.length > 0 ? ', plus:' : '.'}

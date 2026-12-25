@@ -52,7 +52,7 @@ function SecretInput({
     const id = useId();
     const [visible, setVisible] = useState(false);
     return (
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
             <Label htmlFor={id}>
                 {label}
                 {hint && <span className="font-normal text-muted-foreground"> {hint}</span>}
@@ -131,7 +131,7 @@ export function SignInFields({
 
             <div className="grid gap-4 sm:grid-cols-2">
                 {signIn === 'saved' && (
-                    <div className="space-y-1.5">
+                    <div className="flex flex-col gap-1.5">
                         <Label htmlFor={`${id}-login`}>Saved login</Label>
                         <Select
                             value={selectedKeychainId}
@@ -163,7 +163,7 @@ export function SignInFields({
                     </div>
                 )}
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`${id}-username`}>Username</Label>
                     <Input
                         id={`${id}-username`}
@@ -197,7 +197,7 @@ export function SignInFields({
                 )}
 
                 {signIn === 'securityKey' && (
-                    <div className="space-y-1.5">
+                    <div className="flex flex-col gap-1.5">
                         <Label htmlFor={`${id}-sk`}>Security key</Label>
                         <Select
                             value={form.securityKeyId}
@@ -234,7 +234,7 @@ export function SignInFields({
                         onChange={(privateKey) => update({ privateKey })}
                         stored={storedCreds.hasPrivateKey}
                     />
-                    <div className="space-y-1.5">
+                    <div className="flex flex-col gap-1.5">
                         <Label htmlFor={`${id}-certificate`}>
                             Certificate{' '}
                             <span className="font-normal text-muted-foreground">

@@ -38,7 +38,7 @@ export function PrivateKeyField({
     };
 
     return (
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3">
                 <Label htmlFor={id}>Private key</Label>
                 {/* No `accept`: key files such as id_ed25519 have no extension. */}

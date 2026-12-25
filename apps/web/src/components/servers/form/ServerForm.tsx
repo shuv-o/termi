@@ -7,14 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PageHeader } from '@/components/ui/page-header';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { PAGE_CONTENT_WIDTH, PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/utils';
 import { DetailsSection } from './DetailsSection';
 import {
@@ -78,7 +71,7 @@ function ProtocolPicker({
     );
 }
 
-/** What "More options" holds that isn't at its default, so nothing hides in it. */
+/** What "Connection options" holds that isn't at its default, so nothing hides in it. */
 function optionsInUse(form: ServerFormValues): string {
     const ssh = isSshLike(form.protocol);
     const screen = form.protocol === 'RDP' || form.protocol === 'VNC';
@@ -87,18 +80,26 @@ function optionsInUse(form: ServerFormValues): string {
         form.protocol === 'SSH' && form.agentForwarding !== 'off' && 'keys forwarded',
         ssh && form.connectFrom !== 'server' && 'connects from your computer',
         screen && `${form.displayWidth} × ${form.displayHeight}`,
-        form.description && 'description',
-        form.tags.length > 0 && `${form.tags.length} ${form.tags.length === 1 ? 'tag' : 'tags'}`,
-        form.notes && 'notes',
     ]
         .filter(Boolean)
         .join(', ');
 }
 
+/** What there is to set in "Connection options", when all of it is at its default. */
+const optionNames = ({ protocol }: ServerFormValues) =>
+    ({
+        SSH: 'Jump host, key forwarding, where to connect from',
+        SCP: 'Jump host, where to connect from',
+        RDP: 'Screen size, security mode, jump host',
+        VNC: 'Screen size, jump host',
+        TELNET: '',
+    })[protocol];
+
 /**
- * The add/edit server form: one card, read top to bottom — what, where, how to
- * sign in, what to call it — with test and save at the end. Anything most
- * servers don't need sits under "More options".
+ * The add/edit server form, one card. Connecting (where, sign-in, test) is the
+ * main column; what to call the server and how to find it later sits beside it,
+ * or below on narrow screens. Connection settings most servers don't need are
+ * folded into a row underneath, and saving stays in reach at the bottom.
  *
  * Both pages render this; they differ only in `mode`, the seeded values, and
  * what `onSubmit` does with them (POST /api/servers vs PATCH /api/servers/:id).
@@ -156,7 +157,7 @@ export function ServerForm({
     const problem = (triedToSave && missing) || error;
 
     return (
-        <div className="mx-auto max-w-2xl space-y-6">
+        <div className={`${PAGE_CONTENT_WIDTH} space-y-6`}>
             <PageHeader
                 title={copy.heading}
                 description={subtitle}
@@ -180,120 +181,133 @@ export function ServerForm({
                 }}
             >
                 <Card className="divide-y divide-border">
-                    <div className={SECTION}>
-                        <ProtocolPicker value={form.protocol} onChange={state.changeProtocol} />
-                        <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3 sm:grid-cols-[minmax(0,1fr)_112px] sm:gap-4">
-                            <div className="space-y-1.5">
-                                <Label htmlFor={`${id}-host`}>Host or IP address</Label>
-                                <Input
-                                    id={`${id}-host`}
-                                    value={form.host}
-                                    onChange={(e) => update({ host: e.target.value })}
-                                    onPaste={(e) => {
-                                        const text = e.clipboardData.getData('text');
-                                        if (!form.host && splitTarget(text)) e.preventDefault();
-                                    }}
-                                    onBlur={() => splitTarget(form.host)}
-                                    onKeyDown={(e) => {
-                                        // Enter submits without leaving the field.
-                                        if (e.key === 'Enter') splitTarget(form.host);
-                                    }}
-                                    className="font-mono"
-                                    placeholder="203.0.113.10"
-                                    aria-describedby={isSsh ? `${id}-host-hint` : undefined}
-                                    autoFocus={mode === 'create'}
-                                    autoComplete="off"
-                                    autoCapitalize="none"
-                                    spellCheck={false}
-                                    required
+                    <div className="grid divide-y divide-border xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)] xl:divide-x xl:divide-y-0">
+                        <div className="divide-y divide-border">
+                            <div className={SECTION}>
+                                <ProtocolPicker
+                                    value={form.protocol}
+                                    onChange={state.changeProtocol}
                                 />
+                                <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-3 sm:grid-cols-[minmax(0,1fr)_112px] sm:gap-4">
+                                    <div className="flex flex-col gap-1.5">
+                                        <Label htmlFor={`${id}-host`}>Host or IP address</Label>
+                                        <Input
+                                            id={`${id}-host`}
+                                            value={form.host}
+                                            onChange={(e) => update({ host: e.target.value })}
+                                            onPaste={(e) => {
+                                                const text = e.clipboardData.getData('text');
+                                                if (!form.host && splitTarget(text))
+                                                    e.preventDefault();
+                                            }}
+                                            onBlur={() => splitTarget(form.host)}
+                                            onKeyDown={(e) => {
+                                                // Enter submits without leaving the field.
+                                                if (e.key === 'Enter') splitTarget(form.host);
+                                            }}
+                                            className="font-mono"
+                                            placeholder="203.0.113.10"
+                                            aria-describedby={isSsh ? `${id}-host-hint` : undefined}
+                                            autoFocus={mode === 'create'}
+                                            autoComplete="off"
+                                            autoCapitalize="none"
+                                            spellCheck={false}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        <Label htmlFor={`${id}-port`}>Port</Label>
+                                        <Input
+                                            id={`${id}-port`}
+                                            type="number"
+                                            value={form.port || ''}
+                                            onChange={(e) =>
+                                                update({ port: parseInt(e.target.value) || 0 })
+                                            }
+                                            className="font-mono"
+                                            min={1}
+                                            max={65535}
+                                            required
+                                        />
+                                    </div>
+                                    {mode === 'create' && isSsh && (
+                                        <p
+                                            id={`${id}-host-hint`}
+                                            className="col-span-2 -mt-1 text-xs text-muted-foreground"
+                                        >
+                                            You can paste{' '}
+                                            <code className="data">root@203.0.113.10:22</code> or a
+                                            whole <code className="data">ssh</code> command.
+                                        </p>
+                                    )}
+                                </div>
                             </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor={`${id}-port`}>Port</Label>
-                                <Input
-                                    id={`${id}-port`}
-                                    type="number"
-                                    value={form.port || ''}
-                                    onChange={(e) =>
-                                        update({ port: parseInt(e.target.value) || 0 })
-                                    }
-                                    className="font-mono"
-                                    min={1}
-                                    max={65535}
-                                    required
-                                />
+
+                            <div className={SECTION}>
+                                <h2 className="text-sm font-medium">Sign in with</h2>
+                                <SignInFields state={state} storedCreds={storedCreds} />
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={state.runTest}
+                                        disabled={!state.canTest || testStatus === 'testing'}
+                                        className="shrink-0"
+                                    >
+                                        {testStatus === 'testing' ? (
+                                            <Loader2 className="animate-spin" />
+                                        ) : (
+                                            <Activity />
+                                        )}
+                                        {testStatus === 'testing' ? 'Testing…' : 'Test connection'}
+                                    </Button>
+                                    <div aria-live="polite" className="min-w-0 text-[13px]">
+                                        {testStatus === 'success' ? (
+                                            <p className="flex items-start gap-2 text-success">
+                                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                                                {isSsh ? 'Signed in' : 'The port answers'}
+                                                {testResult?.latency !== undefined &&
+                                                    ` (${testResult.latency} ms)`}
+                                                .
+                                                {!isSsh &&
+                                                    ' The login itself is checked when you connect.'}
+                                            </p>
+                                        ) : testStatus === 'failed' ? (
+                                            <p className="flex min-w-0 items-start gap-2 text-danger">
+                                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                                                <span className="min-w-0 break-words">
+                                                    {testResult?.error || 'The connection failed.'}
+                                                </span>
+                                            </p>
+                                        ) : testHint ? (
+                                            <p className="text-xs text-muted-foreground">
+                                                {testHint}
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                </div>
                             </div>
-                            {mode === 'create' && isSsh && (
-                                <p
-                                    id={`${id}-host-hint`}
-                                    className="col-span-2 -mt-1 text-xs text-muted-foreground"
-                                >
-                                    You can paste <code className="data">root@203.0.113.10:22</code>{' '}
-                                    or a whole <code className="data">ssh</code> command.
-                                </p>
-                            )}
                         </div>
-                    </div>
-
-                    <div className={SECTION}>
-                        <h2 className="text-sm font-medium">Sign in with</h2>
-                        <SignInFields state={state} storedCreds={storedCreds} />
-                    </div>
-
-                    <div className={cn(SECTION, 'grid gap-4 space-y-0 sm:grid-cols-2')}>
-                        <div className="space-y-1.5">
-                            <Label htmlFor={`${id}-name`}>
-                                Name
-                                {mode === 'create' && (
-                                    <span className="font-normal text-muted-foreground">
-                                        {' '}
-                                        (optional)
-                                    </span>
-                                )}
-                            </Label>
-                            <Input
-                                id={`${id}-name`}
-                                value={form.name}
-                                onChange={(e) => update({ name: e.target.value })}
-                                placeholder={
-                                    mode === 'create' ? form.host.trim() || 'Same as the host' : ''
-                                }
-                                maxLength={100}
-                                autoComplete="off"
-                                required={mode === 'edit'}
+                        <div className="flex flex-col p-4 sm:p-6">
+                            <DetailsSection
+                                form={form}
+                                update={update}
+                                groups={groups}
+                                mode={mode}
                             />
                         </div>
-                        <div className="space-y-1.5">
-                            <Label htmlFor={`${id}-group`}>Group</Label>
-                            <Select
-                                value={form.groupId || 'none'}
-                                onValueChange={(v) => update({ groupId: v === 'none' ? '' : v })}
-                            >
-                                <SelectTrigger id={`${id}-group`}>
-                                    <SelectValue placeholder="No group" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="none">No group</SelectItem>
-                                    {groups.map((g) => (
-                                        <SelectItem key={g.id} value={g.id}>
-                                            {g.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
                     </div>
 
-                    <div>
+                    <div className={cn(form.protocol === 'TELNET' && 'hidden')}>
                         <button
                             type="button"
                             aria-expanded={showOptions}
                             onClick={() => setShowOptions(!showOptions)}
                             className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"
                         >
-                            <span className="shrink-0 text-sm font-medium">More options</span>
+                            <span className="shrink-0 text-sm font-medium">Connection options</span>
                             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                                {!showOptions && inUse}
+                                {!showOptions && (inUse || optionNames(form))}
                             </span>
                             <ChevronDown
                                 className={cn(
@@ -303,7 +317,7 @@ export function ServerForm({
                             />
                         </button>
                         {showOptions && (
-                            <div className="space-y-7 px-4 pb-6 pt-2 sm:px-6">
+                            <div className="grid gap-x-8 gap-y-7 px-4 pb-6 pt-2 sm:px-6 md:grid-cols-2 xl:grid-cols-3">
                                 <DisplaySection form={form} update={update} />
                                 {form.protocol !== 'TELNET' && (
                                     <JumpHostSection
@@ -320,60 +334,26 @@ export function ServerForm({
                                     />
                                 )}
                                 {isSsh && <ConnectFromSection form={form} update={update} />}
-                                <DetailsSection form={form} update={update} />
                             </div>
                         )}
                     </div>
 
-                    <div className="space-y-3 p-4 sm:p-6">
-                        <div aria-live="polite" className="text-[13px] empty:hidden">
-                            {problem ? (
+                    <div className="flex flex-col gap-3 rounded-b-xl bg-card p-4 sm:flex-row sm:items-center sm:px-6 lg:sticky lg:bottom-0 lg:z-10 lg:shadow-[0_-1px_0_var(--color-border)]">
+                        <div aria-live="polite" className="min-w-0 flex-1 text-[13px]">
+                            {problem && (
                                 <p className="flex items-start gap-2 text-danger">
                                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                                     {problem}
                                 </p>
-                            ) : testStatus === 'success' ? (
-                                <p className="flex items-start gap-2 text-success">
-                                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                                    {isSsh ? 'Signed in' : 'The port answers'}
-                                    {testResult?.latency !== undefined &&
-                                        ` (${testResult.latency} ms)`}
-                                    .{!isSsh && ' The login itself is checked when you connect.'}
-                                </p>
-                            ) : testStatus === 'failed' ? (
-                                <p className="flex min-w-0 items-start gap-2 text-danger">
-                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                                    <span className="min-w-0 break-words">
-                                        {testResult?.error || 'The connection failed.'}
-                                    </span>
-                                </p>
-                            ) : testHint ? (
-                                <p className="text-xs text-muted-foreground">{testHint}</p>
-                            ) : null}
+                            )}
                         </div>
-                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={state.runTest}
-                                disabled={!state.canTest || testStatus === 'testing'}
-                                className="sm:mr-auto"
-                            >
-                                {testStatus === 'testing' ? (
-                                    <Loader2 className="animate-spin" />
-                                ) : (
-                                    <Activity />
-                                )}
-                                {testStatus === 'testing' ? 'Testing…' : 'Test connection'}
-                            </Button>
-                            <Button variant="ghost" asChild className="hidden sm:inline-flex">
-                                <Link href="/panel">Cancel</Link>
-                            </Button>
-                            <Button type="submit" disabled={submitting}>
-                                {submitting && <Loader2 className="animate-spin" />}
-                                {submitting ? copy.submitting : copy.submit}
-                            </Button>
-                        </div>
+                        <Button variant="ghost" asChild className="hidden sm:inline-flex">
+                            <Link href="/panel">Cancel</Link>
+                        </Button>
+                        <Button type="submit" disabled={submitting} className="sm:min-w-32">
+                            {submitting && <Loader2 className="animate-spin" />}
+                            {submitting ? copy.submitting : copy.submit}
+                        </Button>
                     </div>
                 </Card>
             </form>
