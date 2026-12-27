@@ -75,7 +75,7 @@ const TARGETS: Target[] = [
         model: 'AiAgentStep',
         table: 'aiAgentStep',
         owner: 'userId',
-        fields: ['content', 'output', 'note'],
+        fields: ['content', 'original', 'output', 'note'],
     },
 ];
 

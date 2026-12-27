@@ -5,13 +5,20 @@ import type { RingBuffer } from './RingBuffer.js';
 
 import { closeGuests, type Guest } from './guests.js';
 
+/** What runs behind a session: a shell over SSH, or a program on the runner. */
+export type SessionHandler = Pick<
+    SSHHandler,
+    'write' | 'resize' | 'close' | 'answerSecurityKey' | 'answerAgentRequest'
+>;
+
 export interface PersistentSession {
     sessionId: string;
     userId: string;
+    /** 'cli' for Claude Code or Codex, which belong to no server. */
     serverId: string;
     /** Web sign-in behind the newest token that opened or reattached it (see access-check.ts). */
     sid: string | null;
-    handler: SSHHandler;
+    handler: SessionHandler;
     buffer: RingBuffer;
     /**
      * Last time anything happened in the shell: output from the server, or

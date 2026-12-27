@@ -11,14 +11,16 @@
  *   team, server deleted) — the same owner → share → team rule as
  *   getServerForConnection;
  * - a guest's share link was turned off;
- * - the local terminal was turned off.
+ * - the local terminal was turned off;
+ * - a Claude Code or Codex session was ended or got too old.
  *
  * `decide` is pure; `loadFacts` reads everything in a few batched queries.
  */
 
 import { prisma } from '@/lib/db';
+import { liveCliRun } from './ai-cli-run';
 
-export type GrantKind = 'server' | 'local' | 'guest';
+export type GrantKind = 'server' | 'local' | 'guest' | 'cli';
 
 export interface AccessGrant {
     /** Opaque id the gateway matches the answer back with. */
@@ -29,6 +31,7 @@ export interface AccessGrant {
     kind: GrantKind;
     serverId?: string;
     shareId?: string;
+    runId?: string;
 }
 
 export interface Denial {
@@ -43,6 +46,8 @@ export interface AccessFacts {
     /** `${userId}|${serverId}` pairs allowed to connect. */
     serverAccess: Set<string>;
     shares: Map<string, { serverId: string; active: boolean }>;
+    /** `${userId}|${runId}` of Claude Code and Codex sessions that may go on. */
+    cliRuns: Set<string>;
     localAllowed: boolean;
 }
 
@@ -50,6 +55,7 @@ export const MESSAGES = {
     signedOut: 'You were signed out, so this connection was closed.',
     noAccess: 'Your access to this server was removed, so this connection was closed.',
     shareOff: 'The owner turned off the share link.',
+    cliOver: 'This session has ended.',
     localOff: 'The local terminal was turned off on this server.',
 } as const;
 
@@ -72,6 +78,10 @@ export function decide(grants: AccessGrant[], facts: AccessFacts): Denial[] {
         }
         if (g.kind === 'local') {
             if (!facts.localAllowed) deny(g, MESSAGES.localOff);
+            continue;
+        }
+        if (g.kind === 'cli') {
+            if (!g.runId || !facts.cliRuns.has(pair(g.userId, g.runId))) deny(g, MESSAGES.cliOver);
             continue;
         }
         if (g.kind === 'guest') {
@@ -103,7 +113,8 @@ export async function loadFacts(grants: AccessGrant[], now = new Date()): Promis
         wanted.get(g.userId)!.add(g.serverId);
     }
 
-    const [sessions, users, shares, serverAccess] = await Promise.all([
+    const runIds = [...new Set(grants.flatMap((g) => (g.runId ? [g.runId] : [])))];
+    const [sessions, users, shares, serverAccess, runs] = await Promise.all([
         sids.length
             ? prisma.session.findMany({
                   where: { id: { in: sids } },
@@ -121,6 +132,12 @@ export async function loadFacts(grants: AccessGrant[], now = new Date()): Promis
               })
             : [],
         loadServerAccess(wanted),
+        runIds.length
+            ? prisma.aiAgentRun.findMany({
+                  where: { id: { in: runIds }, ...liveCliRun(now) },
+                  select: { id: true, userId: true },
+              })
+            : [],
     ]);
 
     return {
@@ -135,6 +152,7 @@ export async function loadFacts(grants: AccessGrant[], now = new Date()): Promis
         shares: new Map(
             shares.map((s) => [s.id, { serverId: s.serverId, active: s.revokedAt === null }]),
         ),
+        cliRuns: new Set(runs.map((r) => pair(r.userId, r.id))),
         localAllowed: process.env.ALLOW_LOCAL_TERMINAL === 'true',
     };
 }

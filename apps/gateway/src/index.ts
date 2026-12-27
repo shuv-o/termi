@@ -17,6 +17,7 @@ import { isIP } from 'net';
 import dns from 'dns/promises';
 
 import { SSHHandler, type SSHOutputSink } from './handlers/ssh.js';
+import { CliHandler, cliAvailable } from './handlers/cli.js';
 import { SCPHandler } from './handlers/scp.js';
 import { GuacamoleHandler } from './handlers/guacamole.js';
 import { LocalHandler } from './handlers/local.js';
@@ -215,14 +216,21 @@ function liveConnections(): ListedConnection[] {
     for (const s of persistentSessions.values()) {
         if (s.isClosing) continue;
         out.push({
-            grant: { sid: s.sid, userId: s.userId, kind: 'server', serverId: s.serverId },
+            grant: {
+                sid: s.sid,
+                userId: s.userId,
+                ...(s.serverId === 'cli'
+                    ? { kind: 'cli', runId: s.sessionId }
+                    : { kind: 'server', serverId: s.serverId }),
+            },
             info: {
                 id: `ssh:${s.sessionId}`,
                 userId: s.userId,
                 sid: s.sid,
                 kind: 'session',
-                protocol: 'ssh',
-                serverId: s.serverId,
+                ...(s.serverId === 'cli'
+                    ? { protocol: 'cli' }
+                    : { protocol: 'ssh', serverId: s.serverId }),
                 sessionId: s.sessionId,
                 attached: s.attachedWs?.readyState === WebSocket.OPEN,
                 guests: s.guests.size,
@@ -411,7 +419,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     }
     // token is NO LONGER in the URL — it arrives in the first WS message
     const protocol = url.searchParams.get('protocol') as
-        'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel';
+        'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel' | 'cli';
     const serverId = url.searchParams.get('serverId');
     const sessionId = url.searchParams.get('sessionId');
     /** The client is reattaching an existing shell, never asking for a new one. */
@@ -430,7 +438,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     // The desktop app's gateway serves SSH, file transfer and tunnels only.
     const allowed = LOCAL_MODE
         ? ['ssh', 'scp', 'tunnel']
-        : ['ssh', 'scp', 'rdp', 'vnc', 'telnet', 'local', 'tunnel'];
+        : ['ssh', 'scp', 'rdp', 'vnc', 'telnet', 'local', 'tunnel', 'cli'];
     if (!allowed.includes(protocol)) {
         ws.send(JSON.stringify({ type: 'error', message: 'Invalid protocol' }));
         ws.close(4000, 'Bad Request');
@@ -443,6 +451,17 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
             JSON.stringify({
                 type: 'error',
                 message: 'Local terminal is not enabled on this server',
+            }),
+        );
+        ws.close(4403, 'Forbidden');
+        return;
+    }
+
+    if (protocol === 'cli' && !cliAvailable()) {
+        ws.send(
+            JSON.stringify({
+                type: 'error',
+                message: 'Claude Code and Codex are not set up on this Termi server',
             }),
         );
         ws.close(4403, 'Forbidden');
@@ -518,14 +537,14 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
             return;
         }
 
-        //   SSRF guard (skipped for local protocol — no remote host involved).
+        //   SSRF guard (skipped for local and cli — no remote host involved).
         //   It applies to the host the gateway itself dials: the bastion when
         //   there is one. The target behind a bastion is dialed by the bastion
         //   (like `ssh -J`), so a private address there is expected.
         const dialedHost = tokenPayload.jump ? tokenPayload.jump.host : tokenPayload.host;
         // A guest joining a live session dials nothing (sessions/guests.ts).
         const isGuest = protocol === 'ssh' && !!tokenPayload.join;
-        if (protocol !== 'local' && !isGuest) {
+        if (protocol !== 'local' && protocol !== 'cli' && !isGuest) {
             const address =
                 process.env.ALLOW_PRIVATE_NETWORKS === 'true'
                     ? await resolveAllowingPrivate(dialedHost)
@@ -629,10 +648,11 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
             return;
         }
 
-        if (protocol === 'ssh') {
+        if (protocol === 'ssh' || protocol === 'cli') {
             // If client doesn't send a sessionId (e.g. stale cached JS), generate one.
             // The session will still work but won't be reattachable by this browser.
-            const resolvedSessionId = sessionId || randomUUID();
+            // A cli token names its session: one token, one session.
+            const resolvedSessionId = tokenPayload.cli?.sessionId || sessionId || randomUUID();
             if (!sessionId) {
                 console.warn(
                     `[gateway] SSH connection missing sessionId — generated fallback ${resolvedSessionId}`,
@@ -677,7 +697,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
 
                 // Signal ready (shell already open)
                 ws.send(JSON.stringify({ type: 'shell-ready' }));
-            } else if (resume) {
+            } else if (resume || (protocol === 'cli' && !tokenPayload.cli?.mcpToken)) {
                 // The browser asked to reattach a shell this gateway no longer has
                 // (SSH dropped, idle timeout, restart). Say so rather than quietly
                 // opening a new shell under the old id: the client then starts a
@@ -716,7 +736,10 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
                 };
 
                 const sink = createSink(session);
-                session.handler = new SSHHandler(tokenPayload, sink);
+                session.handler =
+                    protocol === 'cli'
+                        ? new CliHandler(tokenPayload, sink)
+                        : new SSHHandler(tokenPayload, sink);
 
                 // tryAdd is the atomic safety net — rejects if concurrent connect sneaked in
                 if (!persistentSessions.tryAdd(session)) {

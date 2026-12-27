@@ -16,7 +16,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import type { CliToolId } from '@/lib/ai/cli-tools';
+import { CLI_TOOLS, type CliToolId } from '@/lib/ai/cli-tools';
 import { useAgentServers } from '@/lib/ai/useAgentServers';
 import { useAiStatus, useAssistant } from '@/lib/ai/useAssistant';
 import { AgentConsent } from './AgentAccess';
@@ -25,7 +25,7 @@ import { CliAgent } from './CliAgent';
 
 /**
  * AI, docked beside a terminal: Termi's assistant, or Claude Code / Codex
- * running on the server.
+ * running on the Termi server. Either works on the user's servers from there.
  *
  * The assistant can attach the recent output (on by default); the server
  * removes secrets before anything leaves Termi. On the user's own servers it
@@ -52,6 +52,7 @@ const savedEngine = (): Engine => {
 };
 
 export default function AskAiPanel({
+    paneId,
     serverId,
     serverName,
     readScreen,
@@ -59,6 +60,8 @@ export default function AskAiPanel({
     onClose,
     onWide,
 }: {
+    /** This terminal: its Claude Code session is found again after a reload. */
+    paneId: string;
     serverId: string;
     serverName: string;
     readScreen: () => string;
@@ -76,7 +79,9 @@ export default function AskAiPanel({
     const [asking, setAsking] = useState(false);
     const [accessError, setAccessError] = useState<string | null>(null);
     const [engine, setEngine] = useState<Engine>(savedEngine);
-    const shown: Engine = engine;
+    // One chosen earlier may not be offered (any more).
+    const offered = status?.cliTools ?? [];
+    const shown: Engine = engine !== 'termi' && offered.includes(engine) ? engine : 'termi';
     const onWideRef = useRef(onWide);
     onWideRef.current = onWide;
     useEffect(() => onWideRef.current?.(shown !== 'termi'), [shown]);
@@ -116,7 +121,7 @@ export default function AskAiPanel({
         <div className="flex h-full min-h-0 flex-col bg-card">
             <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <Select value={engine} onValueChange={(v) => choose(v as Engine)}>
+                <Select value={shown} onValueChange={(v) => choose(v as Engine)}>
                     <SelectTrigger
                         aria-label="Which AI to use"
                         className="h-8 min-w-0 flex-1 border-transparent bg-transparent px-2 font-medium sm:h-8"
@@ -125,8 +130,11 @@ export default function AskAiPanel({
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="termi">Assistant (your AI model)</SelectItem>
-                        <SelectItem value="claude">Claude Code</SelectItem>
-                        <SelectItem value="codex">Codex</SelectItem>
+                        {offered.map((t) => (
+                            <SelectItem key={t} value={t}>
+                                {CLI_TOOLS[t].name}
+                            </SelectItem>
+                        ))}
                     </SelectContent>
                 </Select>
                 {conversationId && shown === 'termi' && (
@@ -150,10 +158,11 @@ export default function AskAiPanel({
                     >
                         <CliAgent
                             tool={tool}
+                            paneId={paneId}
                             serverId={serverId}
                             serverName={serverName}
-                            userId={status.userId}
-                            shared={!servers.some((x) => x.id === serverId)}
+                            servers={servers}
+                            setEnabled={setEnabled}
                         />
                     </div>
                 ))}

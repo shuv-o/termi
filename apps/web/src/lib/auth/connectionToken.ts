@@ -36,7 +36,7 @@ export interface ConnectionTokenClaims {
      */
     sid: string;
     serverId: string;
-    protocol: 'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel';
+    protocol: 'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel' | 'cli';
     host: string;
     port: number;
     username: string;
@@ -59,6 +59,8 @@ export interface ConnectionTokenClaims {
      * gateway asks the browser for each signature. Public data only.
      */
     securityKey?: { credentialId: string; publicKey: string; rpId: string } | null;
+    /** 'cli' only: Claude Code or Codex on the runner; no server credentials. */
+    cli?: { sessionId: string; tool: 'claude' | 'codex'; mcpToken?: string };
     /** 'ssh' only: join someone's live session as a guest (no credentials). */
     join?: {
         sessionId: string;

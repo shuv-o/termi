@@ -181,8 +181,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
             },
             {
                 name: 'Claude Code and Codex',
-                body: 'Prefer the tool you already pay for? Start Claude Code or Codex beside the terminal, in the folder you choose. It runs on your server and you sign in there with your own account; Termi never sees that login, and everyone on a shared server uses their own.',
-                keywords: 'claude code codex subscription chatgpt plan pro max coding agent',
+                body: 'Prefer the tool you already use? Start Claude Code or Codex beside the terminal and sign in with your own account. It runs on the Termi server, so nothing is installed on yours, and works on every server you allow, asking before it changes anything.',
+                keywords: 'claude code codex subscription api key coding agent',
             },
             {
                 name: 'Assistant',

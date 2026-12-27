@@ -1513,10 +1513,12 @@ export type ServerCreateNestedOneWithoutAiRunsInput = {
   connect?: Prisma.ServerWhereUniqueInput
 }
 
-export type ServerUpdateOneRequiredWithoutAiRunsNestedInput = {
+export type ServerUpdateOneWithoutAiRunsNestedInput = {
   create?: Prisma.XOR<Prisma.ServerCreateWithoutAiRunsInput, Prisma.ServerUncheckedCreateWithoutAiRunsInput>
   connectOrCreate?: Prisma.ServerCreateOrConnectWithoutAiRunsInput
   upsert?: Prisma.ServerUpsertWithoutAiRunsInput
+  disconnect?: Prisma.ServerWhereInput | boolean
+  delete?: Prisma.ServerWhereInput | boolean
   connect?: Prisma.ServerWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServerUpdateToOneWithWhereWithoutAiRunsInput, Prisma.ServerUpdateWithoutAiRunsInput>, Prisma.ServerUncheckedUpdateWithoutAiRunsInput>
 }

@@ -13,7 +13,7 @@ import { LOCAL_MODE, deviceKeys } from '../local/device.js';
 export interface TokenPayload {
     userId: string;
     serverId: string;
-    protocol: 'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel';
+    protocol: 'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel' | 'cli';
     // host/username are present for remote protocols, absent for 'local'
     host: string;
     port: number;
@@ -89,6 +89,12 @@ export interface TokenPayload {
         shareId?: string;
     } | null;
     /**
+     * 'cli' only: Claude Code or Codex on the Termi server (handlers/cli.ts).
+     * `mcpToken` is there when a new session may start, absent when the token
+     * can only reattach one.
+     */
+    cli?: { sessionId: string; tool: 'claude' | 'codex'; mcpToken?: string };
+    /**
      * The web sign-in (Session id) that minted this token. The access check
      * (sessions/access-check.ts) closes the connection when that sign-in is
      * revoked or expires. Absent only on tokens from an older web app.
@@ -153,7 +159,16 @@ export async function validateToken(token: string): Promise<TokenPayload> {
             throw new Error('Invalid token payload');
         }
 
-        const VALID_PROTOCOLS = ['ssh', 'scp', 'rdp', 'vnc', 'telnet', 'local', 'tunnel'] as const;
+        const VALID_PROTOCOLS = [
+            'ssh',
+            'scp',
+            'rdp',
+            'vnc',
+            'telnet',
+            'local',
+            'tunnel',
+            'cli',
+        ] as const;
         if (
             !payload.protocol ||
             !VALID_PROTOCOLS.includes(payload.protocol as (typeof VALID_PROTOCOLS)[number])
@@ -170,7 +185,20 @@ export async function validateToken(token: string): Promise<TokenPayload> {
             typeof join.sessionId === 'string' &&
             typeof join.ownerId === 'string' &&
             (join.mode === 'view' || join.mode === 'control');
-        if (payload.protocol !== 'local' && !isGuest && (!payload.host || !payload.username)) {
+        if (payload.protocol === 'cli') {
+            const cli = payload.cli as TokenPayload['cli'];
+            if (
+                LOCAL_MODE ||
+                typeof cli?.sessionId !== 'string' ||
+                (cli.tool !== 'claude' && cli.tool !== 'codex')
+            ) {
+                throw new Error('Invalid token payload');
+            }
+        } else if (
+            payload.protocol !== 'local' &&
+            !isGuest &&
+            (!payload.host || !payload.username)
+        ) {
             throw new Error('Invalid token payload');
         }
 

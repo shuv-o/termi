@@ -13,6 +13,7 @@ function facts(overrides: Partial<AccessFacts> = {}): AccessFacts {
         activeUsers: new Set(['alice', 'bob']),
         serverAccess: new Set(['alice|srv', 'bob|srv']),
         shares: new Map([['share', { serverId: 'srv', active: true }]]),
+        cliRuns: new Set(['alice|run']),
         localAllowed: true,
         ...overrides,
     };
@@ -82,5 +83,26 @@ describe('decide', () => {
         const f = facts({ serverAccess: new Set(['alice|srv']) });
         const denied = decide([g({ key: 'a' }), g({ key: 'b', sid: 's-bob', userId: 'bob' })], f);
         expect(denied).toEqual([{ key: 'b', message: MESSAGES.noAccess }]);
+    });
+});
+
+describe('Claude Code and Codex sessions', () => {
+    const grant = (over: Partial<AccessGrant> = {}): AccessGrant => ({
+        key: 'k',
+        sid: 's-alice',
+        userId: 'alice',
+        kind: 'cli',
+        runId: 'run',
+        ...over,
+    });
+
+    it('stay open only for their owner, while the session runs', () => {
+        expect(decide([grant()], facts())).toEqual([]);
+        for (const g of [
+            grant({ runId: 'other' }),
+            grant({ runId: undefined }),
+            grant({ sid: 's-bob', userId: 'bob' }),
+        ])
+            expect(decide([g], facts())).toEqual([{ key: 'k', message: MESSAGES.cliOver }]);
     });
 });

@@ -1,0 +1,10 @@
+{
+    "permissions": {
+        "allow": ["mcp__termi"],
+        "deny": ["Bash", "Edit", "Write", "Read", "NotebookEdit"],
+        "disableBypassPermissionsMode": "disable"
+    },
+    "disableAllHooks": true,
+    "allowManagedMcpServersOnly": true,
+    "allowedMcpServers": [{ "serverName": "termi" }]
+}

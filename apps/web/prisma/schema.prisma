@@ -86,6 +86,7 @@ model User {
   aiSettings          AiSettings?
   aiConversations     AiConversation[]
   aiMemories          AiMemory[]
+  aiAgentRuns         AiAgentRun[]
   devices             Device[]
 
   @@index([email])
@@ -1078,22 +1079,30 @@ model AiMessage {
 /// One task the agent works on. It lives as long as the request that started
 /// it; `heartbeatAt` stops moving if the web app dies mid-task.
 model AiAgentRun {
-  id             String    @id @default(cuid())
-  userId         String
+  id               String    @id @default(cuid())
+  userId           String
   /// The sign-in that started it: signing out or locking the app stops it.
-  sessionId      String
-  serverId       String
-  conversationId String
+  sessionId        String
+  /// The server it works on; for Claude Code / Codex, the one that was open.
+  serverId         String?
+  /// Null for Claude Code / Codex, which keep their own history.
+  conversationId   String?
+  /// "claude" | "codex": a session on the runner. Null for Termi's assistant.
+  tool             String?
+  /// What that session proves itself with at /api/mcp (SHA-256).
+  tokenHash        String?   @unique
   /// "running" | "stopping" | "ended"
-  status         String    @default("running")
-  /// Ordinary changes (never dangerous ones or files) run without asking.
-  allowChanges   Boolean   @default(false)
-  heartbeatAt    DateTime  @default(now())
-  createdAt      DateTime  @default(now())
-  endedAt        DateTime?
+  status           String    @default("running")
+  /// Servers where ordinary changes (never dangerous ones or files) run
+  /// without asking.
+  allowedServerIds String[]  @default([])
+  heartbeatAt      DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  endedAt          DateTime?
 
-  server       Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  server       Server?         @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation AiConversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   steps        AiAgentStep[]
 
   @@index([userId, status])
@@ -1106,6 +1115,7 @@ model AiAgentRun {
 model AiAgentStep {
   id         String    @id @default(cuid())
   runId      String
+  serverId   String?
   userId     String
   /// "plan" | "command" | "file"
   kind       String
@@ -1114,6 +1124,9 @@ model AiAgentStep {
   /// "waiting" | "approved" | "denied" | "running" | "done" | "failed"
   status     String
   content    String // Encrypted (JSON)
+  /// Word for word, only while a Claude Code / Codex step waits: that is what
+  /// gets approved.
+  original   String? // Encrypted (JSON)
   output     String? // Encrypted
   /// What the user said when refusing.
   note       String? // Encrypted

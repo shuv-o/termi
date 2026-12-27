@@ -38,11 +38,13 @@ export type AiAgentStepSumAggregateOutputType = {
 export type AiAgentStepMinAggregateOutputType = {
   id: string | null
   runId: string | null
+  serverId: string | null
   userId: string | null
   kind: string | null
   level: string | null
   status: string | null
   content: string | null
+  original: string | null
   output: string | null
   note: string | null
   exitCode: number | null
@@ -53,11 +55,13 @@ export type AiAgentStepMinAggregateOutputType = {
 export type AiAgentStepMaxAggregateOutputType = {
   id: string | null
   runId: string | null
+  serverId: string | null
   userId: string | null
   kind: string | null
   level: string | null
   status: string | null
   content: string | null
+  original: string | null
   output: string | null
   note: string | null
   exitCode: number | null
@@ -68,11 +72,13 @@ export type AiAgentStepMaxAggregateOutputType = {
 export type AiAgentStepCountAggregateOutputType = {
   id: number
   runId: number
+  serverId: number
   userId: number
   kind: number
   level: number
   status: number
   content: number
+  original: number
   output: number
   note: number
   exitCode: number
@@ -93,11 +99,13 @@ export type AiAgentStepSumAggregateInputType = {
 export type AiAgentStepMinAggregateInputType = {
   id?: true
   runId?: true
+  serverId?: true
   userId?: true
   kind?: true
   level?: true
   status?: true
   content?: true
+  original?: true
   output?: true
   note?: true
   exitCode?: true
@@ -108,11 +116,13 @@ export type AiAgentStepMinAggregateInputType = {
 export type AiAgentStepMaxAggregateInputType = {
   id?: true
   runId?: true
+  serverId?: true
   userId?: true
   kind?: true
   level?: true
   status?: true
   content?: true
+  original?: true
   output?: true
   note?: true
   exitCode?: true
@@ -123,11 +133,13 @@ export type AiAgentStepMaxAggregateInputType = {
 export type AiAgentStepCountAggregateInputType = {
   id?: true
   runId?: true
+  serverId?: true
   userId?: true
   kind?: true
   level?: true
   status?: true
   content?: true
+  original?: true
   output?: true
   note?: true
   exitCode?: true
@@ -225,11 +237,13 @@ export type AiAgentStepGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type AiAgentStepGroupByOutputType = {
   id: string
   runId: string
+  serverId: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original: string | null
   output: string | null
   note: string | null
   exitCode: number | null
@@ -263,11 +277,13 @@ export type AiAgentStepWhereInput = {
   NOT?: Prisma.AiAgentStepWhereInput | Prisma.AiAgentStepWhereInput[]
   id?: Prisma.StringFilter<"AiAgentStep"> | string
   runId?: Prisma.StringFilter<"AiAgentStep"> | string
+  serverId?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   userId?: Prisma.StringFilter<"AiAgentStep"> | string
   kind?: Prisma.StringFilter<"AiAgentStep"> | string
   level?: Prisma.StringFilter<"AiAgentStep"> | string
   status?: Prisma.StringFilter<"AiAgentStep"> | string
   content?: Prisma.StringFilter<"AiAgentStep"> | string
+  original?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   output?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   note?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   exitCode?: Prisma.IntNullableFilter<"AiAgentStep"> | number | null
@@ -279,11 +295,13 @@ export type AiAgentStepWhereInput = {
 export type AiAgentStepOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   runId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   level?: Prisma.SortOrder
   status?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  original?: Prisma.SortOrderInput | Prisma.SortOrder
   output?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   exitCode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -298,11 +316,13 @@ export type AiAgentStepWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.AiAgentStepWhereInput[]
   NOT?: Prisma.AiAgentStepWhereInput | Prisma.AiAgentStepWhereInput[]
   runId?: Prisma.StringFilter<"AiAgentStep"> | string
+  serverId?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   userId?: Prisma.StringFilter<"AiAgentStep"> | string
   kind?: Prisma.StringFilter<"AiAgentStep"> | string
   level?: Prisma.StringFilter<"AiAgentStep"> | string
   status?: Prisma.StringFilter<"AiAgentStep"> | string
   content?: Prisma.StringFilter<"AiAgentStep"> | string
+  original?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   output?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   note?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   exitCode?: Prisma.IntNullableFilter<"AiAgentStep"> | number | null
@@ -314,11 +334,13 @@ export type AiAgentStepWhereUniqueInput = Prisma.AtLeast<{
 export type AiAgentStepOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   runId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   level?: Prisma.SortOrder
   status?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  original?: Prisma.SortOrderInput | Prisma.SortOrder
   output?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   exitCode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -337,11 +359,13 @@ export type AiAgentStepScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AiAgentStepScalarWhereWithAggregatesInput | Prisma.AiAgentStepScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
   runId?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
+  serverId?: Prisma.StringNullableWithAggregatesFilter<"AiAgentStep"> | string | null
   userId?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
   kind?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
   level?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
   status?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
   content?: Prisma.StringWithAggregatesFilter<"AiAgentStep"> | string
+  original?: Prisma.StringNullableWithAggregatesFilter<"AiAgentStep"> | string | null
   output?: Prisma.StringNullableWithAggregatesFilter<"AiAgentStep"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"AiAgentStep"> | string | null
   exitCode?: Prisma.IntNullableWithAggregatesFilter<"AiAgentStep"> | number | null
@@ -351,11 +375,13 @@ export type AiAgentStepScalarWhereWithAggregatesInput = {
 
 export type AiAgentStepCreateInput = {
   id?: string
+  serverId?: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original?: string | null
   output?: string | null
   note?: string | null
   exitCode?: number | null
@@ -367,11 +393,13 @@ export type AiAgentStepCreateInput = {
 export type AiAgentStepUncheckedCreateInput = {
   id?: string
   runId: string
+  serverId?: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original?: string | null
   output?: string | null
   note?: string | null
   exitCode?: number | null
@@ -381,11 +409,13 @@ export type AiAgentStepUncheckedCreateInput = {
 
 export type AiAgentStepUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -397,11 +427,13 @@ export type AiAgentStepUpdateInput = {
 export type AiAgentStepUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   runId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -412,11 +444,13 @@ export type AiAgentStepUncheckedUpdateInput = {
 export type AiAgentStepCreateManyInput = {
   id?: string
   runId: string
+  serverId?: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original?: string | null
   output?: string | null
   note?: string | null
   exitCode?: number | null
@@ -426,11 +460,13 @@ export type AiAgentStepCreateManyInput = {
 
 export type AiAgentStepUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -441,11 +477,13 @@ export type AiAgentStepUpdateManyMutationInput = {
 export type AiAgentStepUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   runId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -466,11 +504,13 @@ export type AiAgentStepOrderByRelationAggregateInput = {
 export type AiAgentStepCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   runId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   level?: Prisma.SortOrder
   status?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  original?: Prisma.SortOrder
   output?: Prisma.SortOrder
   note?: Prisma.SortOrder
   exitCode?: Prisma.SortOrder
@@ -485,11 +525,13 @@ export type AiAgentStepAvgOrderByAggregateInput = {
 export type AiAgentStepMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   runId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   level?: Prisma.SortOrder
   status?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  original?: Prisma.SortOrder
   output?: Prisma.SortOrder
   note?: Prisma.SortOrder
   exitCode?: Prisma.SortOrder
@@ -500,11 +542,13 @@ export type AiAgentStepMaxOrderByAggregateInput = {
 export type AiAgentStepMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   runId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   level?: Prisma.SortOrder
   status?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  original?: Prisma.SortOrder
   output?: Prisma.SortOrder
   note?: Prisma.SortOrder
   exitCode?: Prisma.SortOrder
@@ -560,11 +604,13 @@ export type AiAgentStepUncheckedUpdateManyWithoutRunNestedInput = {
 
 export type AiAgentStepCreateWithoutRunInput = {
   id?: string
+  serverId?: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original?: string | null
   output?: string | null
   note?: string | null
   exitCode?: number | null
@@ -574,11 +620,13 @@ export type AiAgentStepCreateWithoutRunInput = {
 
 export type AiAgentStepUncheckedCreateWithoutRunInput = {
   id?: string
+  serverId?: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original?: string | null
   output?: string | null
   note?: string | null
   exitCode?: number | null
@@ -618,11 +666,13 @@ export type AiAgentStepScalarWhereInput = {
   NOT?: Prisma.AiAgentStepScalarWhereInput | Prisma.AiAgentStepScalarWhereInput[]
   id?: Prisma.StringFilter<"AiAgentStep"> | string
   runId?: Prisma.StringFilter<"AiAgentStep"> | string
+  serverId?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   userId?: Prisma.StringFilter<"AiAgentStep"> | string
   kind?: Prisma.StringFilter<"AiAgentStep"> | string
   level?: Prisma.StringFilter<"AiAgentStep"> | string
   status?: Prisma.StringFilter<"AiAgentStep"> | string
   content?: Prisma.StringFilter<"AiAgentStep"> | string
+  original?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   output?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   note?: Prisma.StringNullableFilter<"AiAgentStep"> | string | null
   exitCode?: Prisma.IntNullableFilter<"AiAgentStep"> | number | null
@@ -632,11 +682,13 @@ export type AiAgentStepScalarWhereInput = {
 
 export type AiAgentStepCreateManyRunInput = {
   id?: string
+  serverId?: string | null
   userId: string
   kind: string
   level: string
   status: string
   content: string
+  original?: string | null
   output?: string | null
   note?: string | null
   exitCode?: number | null
@@ -646,11 +698,13 @@ export type AiAgentStepCreateManyRunInput = {
 
 export type AiAgentStepUpdateWithoutRunInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -660,11 +714,13 @@ export type AiAgentStepUpdateWithoutRunInput = {
 
 export type AiAgentStepUncheckedUpdateWithoutRunInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -674,11 +730,13 @@ export type AiAgentStepUncheckedUpdateWithoutRunInput = {
 
 export type AiAgentStepUncheckedUpdateManyWithoutRunInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  original?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   output?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   exitCode?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -691,11 +749,13 @@ export type AiAgentStepUncheckedUpdateManyWithoutRunInput = {
 export type AiAgentStepSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   runId?: boolean
+  serverId?: boolean
   userId?: boolean
   kind?: boolean
   level?: boolean
   status?: boolean
   content?: boolean
+  original?: boolean
   output?: boolean
   note?: boolean
   exitCode?: boolean
@@ -707,11 +767,13 @@ export type AiAgentStepSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 export type AiAgentStepSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   runId?: boolean
+  serverId?: boolean
   userId?: boolean
   kind?: boolean
   level?: boolean
   status?: boolean
   content?: boolean
+  original?: boolean
   output?: boolean
   note?: boolean
   exitCode?: boolean
@@ -723,11 +785,13 @@ export type AiAgentStepSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 export type AiAgentStepSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   runId?: boolean
+  serverId?: boolean
   userId?: boolean
   kind?: boolean
   level?: boolean
   status?: boolean
   content?: boolean
+  original?: boolean
   output?: boolean
   note?: boolean
   exitCode?: boolean
@@ -739,11 +803,13 @@ export type AiAgentStepSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type AiAgentStepSelectScalar = {
   id?: boolean
   runId?: boolean
+  serverId?: boolean
   userId?: boolean
   kind?: boolean
   level?: boolean
   status?: boolean
   content?: boolean
+  original?: boolean
   output?: boolean
   note?: boolean
   exitCode?: boolean
@@ -751,7 +817,7 @@ export type AiAgentStepSelectScalar = {
   finishedAt?: boolean
 }
 
-export type AiAgentStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "runId" | "userId" | "kind" | "level" | "status" | "content" | "output" | "note" | "exitCode" | "createdAt" | "finishedAt", ExtArgs["result"]["aiAgentStep"]>
+export type AiAgentStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "runId" | "serverId" | "userId" | "kind" | "level" | "status" | "content" | "original" | "output" | "note" | "exitCode" | "createdAt" | "finishedAt", ExtArgs["result"]["aiAgentStep"]>
 export type AiAgentStepInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   run?: boolean | Prisma.AiAgentRunDefaultArgs<ExtArgs>
 }
@@ -770,6 +836,7 @@ export type $AiAgentStepPayload<ExtArgs extends runtime.Types.Extensions.Interna
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     runId: string
+    serverId: string | null
     userId: string
     /**
      * "plan" | "command" | "file"
@@ -784,6 +851,11 @@ export type $AiAgentStepPayload<ExtArgs extends runtime.Types.Extensions.Interna
      */
     status: string
     content: string
+    /**
+     * Word for word, only while a Claude Code / Codex step waits: that is what
+     * gets approved.
+     */
+    original: string | null
     output: string | null
     /**
      * What the user said when refusing.
@@ -1218,11 +1290,13 @@ export interface Prisma__AiAgentStepClient<T, Null = never, ExtArgs extends runt
 export interface AiAgentStepFieldRefs {
   readonly id: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly runId: Prisma.FieldRef<"AiAgentStep", 'String'>
+  readonly serverId: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly userId: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly kind: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly level: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly status: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly content: Prisma.FieldRef<"AiAgentStep", 'String'>
+  readonly original: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly output: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly note: Prisma.FieldRef<"AiAgentStep", 'String'>
   readonly exitCode: Prisma.FieldRef<"AiAgentStep", 'Int'>

@@ -21,9 +21,10 @@ const schema = z.object({
                 key: z.string().min(1).max(1000),
                 sid: id.nullable(),
                 userId: id,
-                kind: z.enum(['server', 'local', 'guest']),
+                kind: z.enum(['server', 'local', 'guest', 'cli']),
                 serverId: id.optional(),
                 shareId: id.optional(),
+                runId: id.optional(),
             }),
         )
         .max(20_000),

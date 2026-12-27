@@ -276,25 +276,4 @@ test('in the terminal: consent first, then approve on the card', async ({ page }
     await card.getByRole('button', { name: 'Allow once' }).click();
     await expect(page.getByText('Removed the folder.')).toBeVisible();
     expect(await onServer(`ls ${DIR}`)).not.toMatch(/^a$/m);
-
-    // Claude Code runs as its own program, started in the chosen folder.
-    await page.getByRole('combobox', { name: 'Which AI to use' }).click();
-    await page.getByRole('option', { name: 'Claude Code' }).click();
-    await page.getByLabel('Folder to work in').fill(DIR);
-    await page.getByRole('button', { name: 'Start Claude Code' }).click();
-    await expect(page.locator('.xterm-rows').last()).toContainText(
-        `.termi/${aliceId}/claude_config_dir`,
-        {
-            timeout: 20_000,
-        },
-    );
-    // Looking at the assistant meanwhile doesn't end it.
-    await page.getByRole('combobox', { name: 'Which AI to use' }).click();
-    await page.getByRole('option', { name: /Assistant/ }).click();
-    await expect(page.getByText('Removed the folder.')).toBeVisible();
-    await page.getByRole('combobox', { name: 'Which AI to use' }).click();
-    await page.getByRole('option', { name: 'Claude Code' }).click();
-    await expect(page.locator('.xterm-rows').last()).toContainText(`.termi/${aliceId}/`);
-    await page.getByRole('button', { name: 'End session' }).click();
-    await expect(page.getByRole('button', { name: 'Start Claude Code' })).toBeVisible();
 });

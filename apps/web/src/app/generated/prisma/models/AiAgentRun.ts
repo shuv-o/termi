@@ -31,8 +31,9 @@ export type AiAgentRunMinAggregateOutputType = {
   sessionId: string | null
   serverId: string | null
   conversationId: string | null
+  tool: string | null
+  tokenHash: string | null
   status: string | null
-  allowChanges: boolean | null
   heartbeatAt: Date | null
   createdAt: Date | null
   endedAt: Date | null
@@ -44,8 +45,9 @@ export type AiAgentRunMaxAggregateOutputType = {
   sessionId: string | null
   serverId: string | null
   conversationId: string | null
+  tool: string | null
+  tokenHash: string | null
   status: string | null
-  allowChanges: boolean | null
   heartbeatAt: Date | null
   createdAt: Date | null
   endedAt: Date | null
@@ -57,8 +59,10 @@ export type AiAgentRunCountAggregateOutputType = {
   sessionId: number
   serverId: number
   conversationId: number
+  tool: number
+  tokenHash: number
   status: number
-  allowChanges: number
+  allowedServerIds: number
   heartbeatAt: number
   createdAt: number
   endedAt: number
@@ -72,8 +76,9 @@ export type AiAgentRunMinAggregateInputType = {
   sessionId?: true
   serverId?: true
   conversationId?: true
+  tool?: true
+  tokenHash?: true
   status?: true
-  allowChanges?: true
   heartbeatAt?: true
   createdAt?: true
   endedAt?: true
@@ -85,8 +90,9 @@ export type AiAgentRunMaxAggregateInputType = {
   sessionId?: true
   serverId?: true
   conversationId?: true
+  tool?: true
+  tokenHash?: true
   status?: true
-  allowChanges?: true
   heartbeatAt?: true
   createdAt?: true
   endedAt?: true
@@ -98,8 +104,10 @@ export type AiAgentRunCountAggregateInputType = {
   sessionId?: true
   serverId?: true
   conversationId?: true
+  tool?: true
+  tokenHash?: true
   status?: true
-  allowChanges?: true
+  allowedServerIds?: true
   heartbeatAt?: true
   createdAt?: true
   endedAt?: true
@@ -182,10 +190,12 @@ export type AiAgentRunGroupByOutputType = {
   id: string
   userId: string
   sessionId: string
-  serverId: string
-  conversationId: string
+  serverId: string | null
+  conversationId: string | null
+  tool: string | null
+  tokenHash: string | null
   status: string
-  allowChanges: boolean
+  allowedServerIds: string[]
   heartbeatAt: Date
   createdAt: Date
   endedAt: Date | null
@@ -216,15 +226,18 @@ export type AiAgentRunWhereInput = {
   id?: Prisma.StringFilter<"AiAgentRun"> | string
   userId?: Prisma.StringFilter<"AiAgentRun"> | string
   sessionId?: Prisma.StringFilter<"AiAgentRun"> | string
-  serverId?: Prisma.StringFilter<"AiAgentRun"> | string
-  conversationId?: Prisma.StringFilter<"AiAgentRun"> | string
+  serverId?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  conversationId?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  tool?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  tokenHash?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
   status?: Prisma.StringFilter<"AiAgentRun"> | string
-  allowChanges?: Prisma.BoolFilter<"AiAgentRun"> | boolean
+  allowedServerIds?: Prisma.StringNullableListFilter<"AiAgentRun">
   heartbeatAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
   endedAt?: Prisma.DateTimeNullableFilter<"AiAgentRun"> | Date | string | null
-  server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
-  conversation?: Prisma.XOR<Prisma.AiConversationScalarRelationFilter, Prisma.AiConversationWhereInput>
+  server?: Prisma.XOR<Prisma.ServerNullableScalarRelationFilter, Prisma.ServerWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  conversation?: Prisma.XOR<Prisma.AiConversationNullableScalarRelationFilter, Prisma.AiConversationWhereInput> | null
   steps?: Prisma.AiAgentStepListRelationFilter
 }
 
@@ -232,45 +245,53 @@ export type AiAgentRunOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
-  serverId?: Prisma.SortOrder
-  conversationId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrderInput | Prisma.SortOrder
+  conversationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  tool?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
-  allowChanges?: Prisma.SortOrder
+  allowedServerIds?: Prisma.SortOrder
   heartbeatAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   server?: Prisma.ServerOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
   conversation?: Prisma.AiConversationOrderByWithRelationInput
   steps?: Prisma.AiAgentStepOrderByRelationAggregateInput
 }
 
 export type AiAgentRunWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  tokenHash?: string
   AND?: Prisma.AiAgentRunWhereInput | Prisma.AiAgentRunWhereInput[]
   OR?: Prisma.AiAgentRunWhereInput[]
   NOT?: Prisma.AiAgentRunWhereInput | Prisma.AiAgentRunWhereInput[]
   userId?: Prisma.StringFilter<"AiAgentRun"> | string
   sessionId?: Prisma.StringFilter<"AiAgentRun"> | string
-  serverId?: Prisma.StringFilter<"AiAgentRun"> | string
-  conversationId?: Prisma.StringFilter<"AiAgentRun"> | string
+  serverId?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  conversationId?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  tool?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
   status?: Prisma.StringFilter<"AiAgentRun"> | string
-  allowChanges?: Prisma.BoolFilter<"AiAgentRun"> | boolean
+  allowedServerIds?: Prisma.StringNullableListFilter<"AiAgentRun">
   heartbeatAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
   endedAt?: Prisma.DateTimeNullableFilter<"AiAgentRun"> | Date | string | null
-  server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
-  conversation?: Prisma.XOR<Prisma.AiConversationScalarRelationFilter, Prisma.AiConversationWhereInput>
+  server?: Prisma.XOR<Prisma.ServerNullableScalarRelationFilter, Prisma.ServerWhereInput> | null
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  conversation?: Prisma.XOR<Prisma.AiConversationNullableScalarRelationFilter, Prisma.AiConversationWhereInput> | null
   steps?: Prisma.AiAgentStepListRelationFilter
-}, "id">
+}, "id" | "tokenHash">
 
 export type AiAgentRunOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
-  serverId?: Prisma.SortOrder
-  conversationId?: Prisma.SortOrder
+  serverId?: Prisma.SortOrderInput | Prisma.SortOrder
+  conversationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  tool?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
-  allowChanges?: Prisma.SortOrder
+  allowedServerIds?: Prisma.SortOrder
   heartbeatAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -286,10 +307,12 @@ export type AiAgentRunScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"AiAgentRun"> | string
   userId?: Prisma.StringWithAggregatesFilter<"AiAgentRun"> | string
   sessionId?: Prisma.StringWithAggregatesFilter<"AiAgentRun"> | string
-  serverId?: Prisma.StringWithAggregatesFilter<"AiAgentRun"> | string
-  conversationId?: Prisma.StringWithAggregatesFilter<"AiAgentRun"> | string
+  serverId?: Prisma.StringNullableWithAggregatesFilter<"AiAgentRun"> | string | null
+  conversationId?: Prisma.StringNullableWithAggregatesFilter<"AiAgentRun"> | string | null
+  tool?: Prisma.StringNullableWithAggregatesFilter<"AiAgentRun"> | string | null
+  tokenHash?: Prisma.StringNullableWithAggregatesFilter<"AiAgentRun"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"AiAgentRun"> | string
-  allowChanges?: Prisma.BoolWithAggregatesFilter<"AiAgentRun"> | boolean
+  allowedServerIds?: Prisma.StringNullableListFilter<"AiAgentRun">
   heartbeatAt?: Prisma.DateTimeWithAggregatesFilter<"AiAgentRun"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiAgentRun"> | Date | string
   endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiAgentRun"> | Date | string | null
@@ -297,15 +320,17 @@ export type AiAgentRunScalarWhereWithAggregatesInput = {
 
 export type AiAgentRunCreateInput = {
   id?: string
-  userId: string
   sessionId: string
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
-  server: Prisma.ServerCreateNestedOneWithoutAiRunsInput
-  conversation: Prisma.AiConversationCreateNestedOneWithoutRunsInput
+  server?: Prisma.ServerCreateNestedOneWithoutAiRunsInput
+  user: Prisma.UserCreateNestedOneWithoutAiAgentRunsInput
+  conversation?: Prisma.AiConversationCreateNestedOneWithoutRunsInput
   steps?: Prisma.AiAgentStepCreateNestedManyWithoutRunInput
 }
 
@@ -313,10 +338,12 @@ export type AiAgentRunUncheckedCreateInput = {
   id?: string
   userId: string
   sessionId: string
-  serverId: string
-  conversationId: string
+  serverId?: string | null
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -325,15 +352,17 @@ export type AiAgentRunUncheckedCreateInput = {
 
 export type AiAgentRunUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  server?: Prisma.ServerUpdateOneRequiredWithoutAiRunsNestedInput
-  conversation?: Prisma.AiConversationUpdateOneRequiredWithoutRunsNestedInput
+  server?: Prisma.ServerUpdateOneWithoutAiRunsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutAiAgentRunsNestedInput
+  conversation?: Prisma.AiConversationUpdateOneWithoutRunsNestedInput
   steps?: Prisma.AiAgentStepUpdateManyWithoutRunNestedInput
 }
 
@@ -341,10 +370,12 @@ export type AiAgentRunUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  serverId?: Prisma.StringFieldUpdateOperationsInput | string
-  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -355,10 +386,12 @@ export type AiAgentRunCreateManyInput = {
   id?: string
   userId: string
   sessionId: string
-  serverId: string
-  conversationId: string
+  serverId?: string | null
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -366,10 +399,11 @@ export type AiAgentRunCreateManyInput = {
 
 export type AiAgentRunUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -379,10 +413,12 @@ export type AiAgentRunUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  serverId?: Prisma.StringFieldUpdateOperationsInput | string
-  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -404,8 +440,10 @@ export type AiAgentRunCountOrderByAggregateInput = {
   sessionId?: Prisma.SortOrder
   serverId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  allowChanges?: Prisma.SortOrder
+  allowedServerIds?: Prisma.SortOrder
   heartbeatAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -417,8 +455,9 @@ export type AiAgentRunMaxOrderByAggregateInput = {
   sessionId?: Prisma.SortOrder
   serverId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  allowChanges?: Prisma.SortOrder
   heartbeatAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -430,8 +469,9 @@ export type AiAgentRunMinOrderByAggregateInput = {
   sessionId?: Prisma.SortOrder
   serverId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
+  tool?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
-  allowChanges?: Prisma.SortOrder
   heartbeatAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -440,6 +480,48 @@ export type AiAgentRunMinOrderByAggregateInput = {
 export type AiAgentRunScalarRelationFilter = {
   is?: Prisma.AiAgentRunWhereInput
   isNot?: Prisma.AiAgentRunWhereInput
+}
+
+export type AiAgentRunCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutUserInput, Prisma.AiAgentRunUncheckedCreateWithoutUserInput> | Prisma.AiAgentRunCreateWithoutUserInput[] | Prisma.AiAgentRunUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutUserInput | Prisma.AiAgentRunCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.AiAgentRunCreateManyUserInputEnvelope
+  connect?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+}
+
+export type AiAgentRunUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutUserInput, Prisma.AiAgentRunUncheckedCreateWithoutUserInput> | Prisma.AiAgentRunCreateWithoutUserInput[] | Prisma.AiAgentRunUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutUserInput | Prisma.AiAgentRunCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.AiAgentRunCreateManyUserInputEnvelope
+  connect?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+}
+
+export type AiAgentRunUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutUserInput, Prisma.AiAgentRunUncheckedCreateWithoutUserInput> | Prisma.AiAgentRunCreateWithoutUserInput[] | Prisma.AiAgentRunUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutUserInput | Prisma.AiAgentRunCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.AiAgentRunUpsertWithWhereUniqueWithoutUserInput | Prisma.AiAgentRunUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.AiAgentRunCreateManyUserInputEnvelope
+  set?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  disconnect?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  delete?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  connect?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  update?: Prisma.AiAgentRunUpdateWithWhereUniqueWithoutUserInput | Prisma.AiAgentRunUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.AiAgentRunUpdateManyWithWhereWithoutUserInput | Prisma.AiAgentRunUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
+}
+
+export type AiAgentRunUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutUserInput, Prisma.AiAgentRunUncheckedCreateWithoutUserInput> | Prisma.AiAgentRunCreateWithoutUserInput[] | Prisma.AiAgentRunUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutUserInput | Prisma.AiAgentRunCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.AiAgentRunUpsertWithWhereUniqueWithoutUserInput | Prisma.AiAgentRunUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.AiAgentRunCreateManyUserInputEnvelope
+  set?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  disconnect?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  delete?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  connect?: Prisma.AiAgentRunWhereUniqueInput | Prisma.AiAgentRunWhereUniqueInput[]
+  update?: Prisma.AiAgentRunUpdateWithWhereUniqueWithoutUserInput | Prisma.AiAgentRunUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.AiAgentRunUpdateManyWithWhereWithoutUserInput | Prisma.AiAgentRunUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
 }
 
 export type AiAgentRunCreateNestedManyWithoutServerInput = {
@@ -526,6 +608,15 @@ export type AiAgentRunUncheckedUpdateManyWithoutConversationNestedInput = {
   deleteMany?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
 }
 
+export type AiAgentRunCreateallowedServerIdsInput = {
+  set: string[]
+}
+
+export type AiAgentRunUpdateallowedServerIdsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type AiAgentRunCreateNestedOneWithoutStepsInput = {
   create?: Prisma.XOR<Prisma.AiAgentRunCreateWithoutStepsInput, Prisma.AiAgentRunUncheckedCreateWithoutStepsInput>
   connectOrCreate?: Prisma.AiAgentRunCreateOrConnectWithoutStepsInput
@@ -540,16 +631,92 @@ export type AiAgentRunUpdateOneRequiredWithoutStepsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AiAgentRunUpdateToOneWithWhereWithoutStepsInput, Prisma.AiAgentRunUpdateWithoutStepsInput>, Prisma.AiAgentRunUncheckedUpdateWithoutStepsInput>
 }
 
-export type AiAgentRunCreateWithoutServerInput = {
+export type AiAgentRunCreateWithoutUserInput = {
   id?: string
-  userId: string
   sessionId: string
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
-  conversation: Prisma.AiConversationCreateNestedOneWithoutRunsInput
+  server?: Prisma.ServerCreateNestedOneWithoutAiRunsInput
+  conversation?: Prisma.AiConversationCreateNestedOneWithoutRunsInput
+  steps?: Prisma.AiAgentStepCreateNestedManyWithoutRunInput
+}
+
+export type AiAgentRunUncheckedCreateWithoutUserInput = {
+  id?: string
+  sessionId: string
+  serverId?: string | null
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
+  status?: string
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
+  heartbeatAt?: Date | string
+  createdAt?: Date | string
+  endedAt?: Date | string | null
+  steps?: Prisma.AiAgentStepUncheckedCreateNestedManyWithoutRunInput
+}
+
+export type AiAgentRunCreateOrConnectWithoutUserInput = {
+  where: Prisma.AiAgentRunWhereUniqueInput
+  create: Prisma.XOR<Prisma.AiAgentRunCreateWithoutUserInput, Prisma.AiAgentRunUncheckedCreateWithoutUserInput>
+}
+
+export type AiAgentRunCreateManyUserInputEnvelope = {
+  data: Prisma.AiAgentRunCreateManyUserInput | Prisma.AiAgentRunCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AiAgentRunUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.AiAgentRunWhereUniqueInput
+  update: Prisma.XOR<Prisma.AiAgentRunUpdateWithoutUserInput, Prisma.AiAgentRunUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.AiAgentRunCreateWithoutUserInput, Prisma.AiAgentRunUncheckedCreateWithoutUserInput>
+}
+
+export type AiAgentRunUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.AiAgentRunWhereUniqueInput
+  data: Prisma.XOR<Prisma.AiAgentRunUpdateWithoutUserInput, Prisma.AiAgentRunUncheckedUpdateWithoutUserInput>
+}
+
+export type AiAgentRunUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.AiAgentRunScalarWhereInput
+  data: Prisma.XOR<Prisma.AiAgentRunUpdateManyMutationInput, Prisma.AiAgentRunUncheckedUpdateManyWithoutUserInput>
+}
+
+export type AiAgentRunScalarWhereInput = {
+  AND?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
+  OR?: Prisma.AiAgentRunScalarWhereInput[]
+  NOT?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
+  id?: Prisma.StringFilter<"AiAgentRun"> | string
+  userId?: Prisma.StringFilter<"AiAgentRun"> | string
+  sessionId?: Prisma.StringFilter<"AiAgentRun"> | string
+  serverId?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  conversationId?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  tool?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  tokenHash?: Prisma.StringNullableFilter<"AiAgentRun"> | string | null
+  status?: Prisma.StringFilter<"AiAgentRun"> | string
+  allowedServerIds?: Prisma.StringNullableListFilter<"AiAgentRun">
+  heartbeatAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
+  endedAt?: Prisma.DateTimeNullableFilter<"AiAgentRun"> | Date | string | null
+}
+
+export type AiAgentRunCreateWithoutServerInput = {
+  id?: string
+  sessionId: string
+  tool?: string | null
+  tokenHash?: string | null
+  status?: string
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
+  heartbeatAt?: Date | string
+  createdAt?: Date | string
+  endedAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutAiAgentRunsInput
+  conversation?: Prisma.AiConversationCreateNestedOneWithoutRunsInput
   steps?: Prisma.AiAgentStepCreateNestedManyWithoutRunInput
 }
 
@@ -557,9 +724,11 @@ export type AiAgentRunUncheckedCreateWithoutServerInput = {
   id?: string
   userId: string
   sessionId: string
-  conversationId: string
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -592,32 +761,18 @@ export type AiAgentRunUpdateManyWithWhereWithoutServerInput = {
   data: Prisma.XOR<Prisma.AiAgentRunUpdateManyMutationInput, Prisma.AiAgentRunUncheckedUpdateManyWithoutServerInput>
 }
 
-export type AiAgentRunScalarWhereInput = {
-  AND?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
-  OR?: Prisma.AiAgentRunScalarWhereInput[]
-  NOT?: Prisma.AiAgentRunScalarWhereInput | Prisma.AiAgentRunScalarWhereInput[]
-  id?: Prisma.StringFilter<"AiAgentRun"> | string
-  userId?: Prisma.StringFilter<"AiAgentRun"> | string
-  sessionId?: Prisma.StringFilter<"AiAgentRun"> | string
-  serverId?: Prisma.StringFilter<"AiAgentRun"> | string
-  conversationId?: Prisma.StringFilter<"AiAgentRun"> | string
-  status?: Prisma.StringFilter<"AiAgentRun"> | string
-  allowChanges?: Prisma.BoolFilter<"AiAgentRun"> | boolean
-  heartbeatAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
-  createdAt?: Prisma.DateTimeFilter<"AiAgentRun"> | Date | string
-  endedAt?: Prisma.DateTimeNullableFilter<"AiAgentRun"> | Date | string | null
-}
-
 export type AiAgentRunCreateWithoutConversationInput = {
   id?: string
-  userId: string
   sessionId: string
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
-  server: Prisma.ServerCreateNestedOneWithoutAiRunsInput
+  server?: Prisma.ServerCreateNestedOneWithoutAiRunsInput
+  user: Prisma.UserCreateNestedOneWithoutAiAgentRunsInput
   steps?: Prisma.AiAgentStepCreateNestedManyWithoutRunInput
 }
 
@@ -625,9 +780,11 @@ export type AiAgentRunUncheckedCreateWithoutConversationInput = {
   id?: string
   userId: string
   sessionId: string
-  serverId: string
+  serverId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -662,25 +819,29 @@ export type AiAgentRunUpdateManyWithWhereWithoutConversationInput = {
 
 export type AiAgentRunCreateWithoutStepsInput = {
   id?: string
-  userId: string
   sessionId: string
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
-  server: Prisma.ServerCreateNestedOneWithoutAiRunsInput
-  conversation: Prisma.AiConversationCreateNestedOneWithoutRunsInput
+  server?: Prisma.ServerCreateNestedOneWithoutAiRunsInput
+  user: Prisma.UserCreateNestedOneWithoutAiAgentRunsInput
+  conversation?: Prisma.AiConversationCreateNestedOneWithoutRunsInput
 }
 
 export type AiAgentRunUncheckedCreateWithoutStepsInput = {
   id?: string
   userId: string
   sessionId: string
-  serverId: string
-  conversationId: string
+  serverId?: string | null
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -704,25 +865,87 @@ export type AiAgentRunUpdateToOneWithWhereWithoutStepsInput = {
 
 export type AiAgentRunUpdateWithoutStepsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  server?: Prisma.ServerUpdateOneRequiredWithoutAiRunsNestedInput
-  conversation?: Prisma.AiConversationUpdateOneRequiredWithoutRunsNestedInput
+  server?: Prisma.ServerUpdateOneWithoutAiRunsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutAiAgentRunsNestedInput
+  conversation?: Prisma.AiConversationUpdateOneWithoutRunsNestedInput
 }
 
 export type AiAgentRunUncheckedUpdateWithoutStepsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  serverId?: Prisma.StringFieldUpdateOperationsInput | string
-  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
+  heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type AiAgentRunCreateManyUserInput = {
+  id?: string
+  sessionId: string
+  serverId?: string | null
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
+  status?: string
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
+  heartbeatAt?: Date | string
+  createdAt?: Date | string
+  endedAt?: Date | string | null
+}
+
+export type AiAgentRunUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
+  heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  server?: Prisma.ServerUpdateOneWithoutAiRunsNestedInput
+  conversation?: Prisma.AiConversationUpdateOneWithoutRunsNestedInput
+  steps?: Prisma.AiAgentStepUpdateManyWithoutRunNestedInput
+}
+
+export type AiAgentRunUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
+  heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  steps?: Prisma.AiAgentStepUncheckedUpdateManyWithoutRunNestedInput
+}
+
+export type AiAgentRunUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -732,9 +955,11 @@ export type AiAgentRunCreateManyServerInput = {
   id?: string
   userId: string
   sessionId: string
-  conversationId: string
+  conversationId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -742,14 +967,16 @@ export type AiAgentRunCreateManyServerInput = {
 
 export type AiAgentRunUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  conversation?: Prisma.AiConversationUpdateOneRequiredWithoutRunsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutAiAgentRunsNestedInput
+  conversation?: Prisma.AiConversationUpdateOneWithoutRunsNestedInput
   steps?: Prisma.AiAgentStepUpdateManyWithoutRunNestedInput
 }
 
@@ -757,9 +984,11 @@ export type AiAgentRunUncheckedUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -770,9 +999,11 @@ export type AiAgentRunUncheckedUpdateManyWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -782,9 +1013,11 @@ export type AiAgentRunCreateManyConversationInput = {
   id?: string
   userId: string
   sessionId: string
-  serverId: string
+  serverId?: string | null
+  tool?: string | null
+  tokenHash?: string | null
   status?: string
-  allowChanges?: boolean
+  allowedServerIds?: Prisma.AiAgentRunCreateallowedServerIdsInput | string[]
   heartbeatAt?: Date | string
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -792,14 +1025,16 @@ export type AiAgentRunCreateManyConversationInput = {
 
 export type AiAgentRunUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  server?: Prisma.ServerUpdateOneRequiredWithoutAiRunsNestedInput
+  server?: Prisma.ServerUpdateOneWithoutAiRunsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutAiAgentRunsNestedInput
   steps?: Prisma.AiAgentStepUpdateManyWithoutRunNestedInput
 }
 
@@ -807,9 +1042,11 @@ export type AiAgentRunUncheckedUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  serverId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -820,9 +1057,11 @@ export type AiAgentRunUncheckedUpdateManyWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
-  serverId?: Prisma.StringFieldUpdateOperationsInput | string
+  serverId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tool?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
-  allowChanges?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedServerIds?: Prisma.AiAgentRunUpdateallowedServerIdsInput | string[]
   heartbeatAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -865,13 +1104,16 @@ export type AiAgentRunSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   sessionId?: boolean
   serverId?: boolean
   conversationId?: boolean
+  tool?: boolean
+  tokenHash?: boolean
   status?: boolean
-  allowChanges?: boolean
+  allowedServerIds?: boolean
   heartbeatAt?: boolean
   createdAt?: boolean
   endedAt?: boolean
-  server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.AiAgentRun$serverArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.AiAgentRun$conversationArgs<ExtArgs>
   steps?: boolean | Prisma.AiAgentRun$stepsArgs<ExtArgs>
   _count?: boolean | Prisma.AiAgentRunCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiAgentRun"]>
@@ -882,13 +1124,16 @@ export type AiAgentRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   sessionId?: boolean
   serverId?: boolean
   conversationId?: boolean
+  tool?: boolean
+  tokenHash?: boolean
   status?: boolean
-  allowChanges?: boolean
+  allowedServerIds?: boolean
   heartbeatAt?: boolean
   createdAt?: boolean
   endedAt?: boolean
-  server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.AiAgentRun$serverArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.AiAgentRun$conversationArgs<ExtArgs>
 }, ExtArgs["result"]["aiAgentRun"]>
 
 export type AiAgentRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -897,13 +1142,16 @@ export type AiAgentRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   sessionId?: boolean
   serverId?: boolean
   conversationId?: boolean
+  tool?: boolean
+  tokenHash?: boolean
   status?: boolean
-  allowChanges?: boolean
+  allowedServerIds?: boolean
   heartbeatAt?: boolean
   createdAt?: boolean
   endedAt?: boolean
-  server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.AiAgentRun$serverArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.AiAgentRun$conversationArgs<ExtArgs>
 }, ExtArgs["result"]["aiAgentRun"]>
 
 export type AiAgentRunSelectScalar = {
@@ -912,34 +1160,40 @@ export type AiAgentRunSelectScalar = {
   sessionId?: boolean
   serverId?: boolean
   conversationId?: boolean
+  tool?: boolean
+  tokenHash?: boolean
   status?: boolean
-  allowChanges?: boolean
+  allowedServerIds?: boolean
   heartbeatAt?: boolean
   createdAt?: boolean
   endedAt?: boolean
 }
 
-export type AiAgentRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "sessionId" | "serverId" | "conversationId" | "status" | "allowChanges" | "heartbeatAt" | "createdAt" | "endedAt", ExtArgs["result"]["aiAgentRun"]>
+export type AiAgentRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "sessionId" | "serverId" | "conversationId" | "tool" | "tokenHash" | "status" | "allowedServerIds" | "heartbeatAt" | "createdAt" | "endedAt", ExtArgs["result"]["aiAgentRun"]>
 export type AiAgentRunInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.AiAgentRun$serverArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.AiAgentRun$conversationArgs<ExtArgs>
   steps?: boolean | Prisma.AiAgentRun$stepsArgs<ExtArgs>
   _count?: boolean | Prisma.AiAgentRunCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AiAgentRunIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.AiAgentRun$serverArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.AiAgentRun$conversationArgs<ExtArgs>
 }
 export type AiAgentRunIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  conversation?: boolean | Prisma.AiConversationDefaultArgs<ExtArgs>
+  server?: boolean | Prisma.AiAgentRun$serverArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  conversation?: boolean | Prisma.AiAgentRun$conversationArgs<ExtArgs>
 }
 
 export type $AiAgentRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AiAgentRun"
   objects: {
-    server: Prisma.$ServerPayload<ExtArgs>
-    conversation: Prisma.$AiConversationPayload<ExtArgs>
+    server: Prisma.$ServerPayload<ExtArgs> | null
+    user: Prisma.$UserPayload<ExtArgs>
+    conversation: Prisma.$AiConversationPayload<ExtArgs> | null
     steps: Prisma.$AiAgentStepPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -949,16 +1203,31 @@ export type $AiAgentRunPayload<ExtArgs extends runtime.Types.Extensions.Internal
      * The sign-in that started it: signing out or locking the app stops it.
      */
     sessionId: string
-    serverId: string
-    conversationId: string
+    /**
+     * The server it works on; for Claude Code / Codex, the one that was open.
+     */
+    serverId: string | null
+    /**
+     * Null for Claude Code / Codex, which keep their own history.
+     */
+    conversationId: string | null
+    /**
+     * "claude" | "codex": a session on the runner. Null for Termi's assistant.
+     */
+    tool: string | null
+    /**
+     * What that session proves itself with at /api/mcp (SHA-256).
+     */
+    tokenHash: string | null
     /**
      * "running" | "stopping" | "ended"
      */
     status: string
     /**
-     * Ordinary changes (never dangerous ones or files) run without asking.
+     * Servers where ordinary changes (never dangerous ones or files) run
+     * without asking.
      */
-    allowChanges: boolean
+    allowedServerIds: string[]
     heartbeatAt: Date
     createdAt: Date
     endedAt: Date | null
@@ -1356,8 +1625,9 @@ readonly fields: AiAgentRunFieldRefs;
  */
 export interface Prisma__AiAgentRunClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  server<T extends Prisma.ServerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServerDefaultArgs<ExtArgs>>): Prisma.Prisma__ServerClient<runtime.Types.Result.GetResult<Prisma.$ServerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  conversation<T extends Prisma.AiConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__AiConversationClient<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  server<T extends Prisma.AiAgentRun$serverArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAgentRun$serverArgs<ExtArgs>>): Prisma.Prisma__ServerClient<runtime.Types.Result.GetResult<Prisma.$ServerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  conversation<T extends Prisma.AiAgentRun$conversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAgentRun$conversationArgs<ExtArgs>>): Prisma.Prisma__AiConversationClient<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   steps<T extends Prisma.AiAgentRun$stepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAgentRun$stepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1393,8 +1663,10 @@ export interface AiAgentRunFieldRefs {
   readonly sessionId: Prisma.FieldRef<"AiAgentRun", 'String'>
   readonly serverId: Prisma.FieldRef<"AiAgentRun", 'String'>
   readonly conversationId: Prisma.FieldRef<"AiAgentRun", 'String'>
+  readonly tool: Prisma.FieldRef<"AiAgentRun", 'String'>
+  readonly tokenHash: Prisma.FieldRef<"AiAgentRun", 'String'>
   readonly status: Prisma.FieldRef<"AiAgentRun", 'String'>
-  readonly allowChanges: Prisma.FieldRef<"AiAgentRun", 'Boolean'>
+  readonly allowedServerIds: Prisma.FieldRef<"AiAgentRun", 'String[]'>
   readonly heartbeatAt: Prisma.FieldRef<"AiAgentRun", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AiAgentRun", 'DateTime'>
   readonly endedAt: Prisma.FieldRef<"AiAgentRun", 'DateTime'>
@@ -1796,6 +2068,44 @@ export type AiAgentRunDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many AiAgentRuns to delete.
    */
   limit?: number
+}
+
+/**
+ * AiAgentRun.server
+ */
+export type AiAgentRun$serverArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Server
+   */
+  select?: Prisma.ServerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Server
+   */
+  omit?: Prisma.ServerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServerInclude<ExtArgs> | null
+  where?: Prisma.ServerWhereInput
+}
+
+/**
+ * AiAgentRun.conversation
+ */
+export type AiAgentRun$conversationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiConversation
+   */
+  select?: Prisma.AiConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiConversation
+   */
+  omit?: Prisma.AiConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiConversationInclude<ExtArgs> | null
+  where?: Prisma.AiConversationWhereInput
 }
 
 /**

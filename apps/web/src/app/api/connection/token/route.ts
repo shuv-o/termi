@@ -30,6 +30,7 @@ import { forwardClaims, forwardFields } from '@/lib/tunnel/forward';
 import { getKeychainCredentialById } from '@/lib/services/keychain.service';
 import { recordConnection } from '@/lib/services/connection-history.service';
 import { DEVICE_GATEWAY_URL, sealToDevice } from '@/lib/auth/device';
+import { openCliSession } from '@/lib/services/ai-cli.service';
 import { currentDevice } from '@/lib/services/device.service';
 
 /** What a desktop app may do from the user's own computer. */
@@ -39,6 +40,16 @@ const tokenSchema = z.discriminatedUnion('protocol', [
     z.object({
         protocol: z.literal('local'),
         serverId: z.string().optional(),
+    }),
+    // Claude Code or Codex on the Termi server (lib/services/ai-cli.service.ts).
+    z.object({
+        protocol: z.literal('cli'),
+        tool: z.enum(['claude', 'codex']),
+        sessionId: z.uuid(),
+        /** The server that is open beside it. */
+        serverId: z.string().optional(),
+        /** Only back to a session that is already running. */
+        resume: z.boolean().optional(),
     }),
     z.object({
         protocol: z.enum(['ssh', 'scp', 'rdp', 'vnc', 'telnet']),
@@ -86,6 +97,23 @@ export async function POST(request: Request) {
                 username: '',
             });
 
+            return successResponse({ token, gatewayUrl: getGatewayUrl() });
+        }
+
+        if (tokenData.protocol === 'cli') {
+            const { tool, sessionId, serverId, resume } = tokenData;
+            const run = await openCliSession(user.id, sid, { tool, sessionId, serverId, resume });
+            if ('error' in run) return errorResponse(run.error, run.status);
+            const token = await mintConnectionToken({
+                userId: user.id,
+                sid,
+                serverId: 'cli',
+                protocol: 'cli',
+                host: '',
+                port: 0,
+                username: '',
+                cli: { sessionId, tool, ...(run.mcpToken && { mcpToken: run.mcpToken }) },
+            });
             return successResponse({ token, gatewayUrl: getGatewayUrl() });
         }
 

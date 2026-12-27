@@ -6,7 +6,19 @@
  *   npm run test:security
  */
 import { defineConfig, devices } from '@playwright/test';
-import { appEnv, BASE, GATEWAY_PORT, OIDC_IDP, OIDC_IDP_PORT, WEB_PORT } from './e2e/security/env';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import {
+    appEnv,
+    BASE,
+    GATEWAY_PORT,
+    OIDC_IDP,
+    OIDC_IDP_PORT,
+    RELAY_PORT,
+    RUNNER_PORT,
+    SECRETS,
+    WEB_PORT,
+} from './e2e/security/env';
 
 export default defineConfig({
     testDir: './e2e/security',
@@ -41,6 +53,24 @@ export default defineConfig({
             env: appEnv(),
             reuseExistingServer: false,
             timeout: 120_000,
+        },
+        {
+            // Without its Linux users and firewall, which need a container.
+            command: 'npx tsx src/index.ts',
+            cwd: '../runner',
+            url: `http://localhost:${RUNNER_PORT}/health`,
+            env: {
+                AGENT_RUNNER_SECRET: SECRETS.AGENT_RUNNER_SECRET,
+                WEB_INTERNAL_URL: BASE,
+                RUNNER_PORT: String(RUNNER_PORT),
+                RUNNER_RELAY_PORT: String(RELAY_PORT),
+                RUNNER_NO_ISOLATION: 'true',
+                NODE_ENV: 'development',
+                RUNNER_DATA_DIR: join(tmpdir(), `termi-sec-runner-${process.ppid}`),
+                PATH: `${join(__dirname, 'e2e/security/fixtures/cli')}:${process.env.PATH}`,
+            },
+            reuseExistingServer: false,
+            timeout: 60_000,
         },
     ],
 });

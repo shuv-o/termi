@@ -1,0 +1,45 @@
+# Claude Code and Codex for Termi's side panel (optional; see README, "Claude
+# Code and Codex"). Add it to either compose file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.runner.yml up -d --build
+#
+# The image is built here, not published: it contains Claude Code and Codex.
+services:
+  web:
+    environment:
+      AI_CLI_TOOLS: ${AI_CLI_TOOLS:-claude,codex}
+
+  gateway:
+    environment:
+      AGENT_RUNNER_URL: ws://runner:22082
+      AGENT_RUNNER_SECRET: ${AGENT_RUNNER_SECRET:?Set AGENT_RUNNER_SECRET (openssl rand -base64 32)}
+
+  runner:
+    build:
+      context: apps/runner
+      args:
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+        CODEX_VERSION: ${CODEX_VERSION:-latest}
+    container_name: termi-runner
+    restart: unless-stopped
+    environment:
+      AGENT_RUNNER_SECRET: ${AGENT_RUNNER_SECRET:?Set AGENT_RUNNER_SECRET (openssl rand -base64 32)}
+      WEB_INTERNAL_URL: http://web:22080
+      RUNNER_MAX_SESSIONS: ${RUNNER_MAX_SESSIONS:-20}
+    volumes:
+      # People's sign-ins and histories. Treat backups of it like passwords.
+      - runner-data:/data
+    networks:
+      - edge
+    read_only: true
+    tmpfs: [/tmp, /run]
+    # Only what it takes to give each person their own Linux user and to set the
+    # network rules. The programs themselves run with none of these.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, SETPCAP, KILL, NET_ADMIN]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 2048
+    mem_limit: ${RUNNER_MEMORY:-4g}
+
+volumes:
+  runner-data:

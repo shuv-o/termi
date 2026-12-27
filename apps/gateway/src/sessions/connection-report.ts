@@ -26,7 +26,7 @@ export interface ConnectionInfo {
     sid: string | null;
     /** A persistent SSH shell, a guest seat in someone's shell, or any other socket. */
     kind: ConnectionKind;
-    protocol: 'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel';
+    protocol: 'ssh' | 'scp' | 'rdp' | 'vnc' | 'telnet' | 'local' | 'tunnel' | 'cli';
     serverId?: string;
     /** 'session' only: the shell's id, which its owner can reattach to. */
     sessionId?: string;

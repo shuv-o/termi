@@ -123,7 +123,7 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 
 - **Ask about your servers, errors and commands** in the Assistant page, or with **Ask AI** beside any terminal: explain what's on screen, find out why a command failed, or turn a request into a command. Suggested commands are pasted into the terminal, not run
 - **Let it do the work** on a server you own and turn it on for: "deploy the app in /srv/shop", "fix this error", "why is the disk full". It looks around, proposes a plan, runs it with live output, fixes what fails and checks the result. Commands that only look run by themselves; anything that changes something needs your approval, and deletes, `sudo`, file changes and anything Termi doesn't recognise always ask, showing the exact command. Termi enforces this, not the model. Stop it any time; every command is in the audit log
-- **Claude Code or Codex, with your own subscription**: pick either in the same side panel. The official program runs on your server in the folder you choose, and you sign in inside it; Termi never handles that login. Several Termi users on one server each keep their own sign-in and use their own plan
+- **Claude Code or Codex, with your own account**: pick either in the same side panel. They run on the Termi server, so nothing is installed on yours, and work on every server you turn on, under the same rules: looking runs by itself, changes wait for your answer. Each user signs in inside the program with their own account (Claude subscription or API key; for Codex, an OpenAI API key) and has their own private folder. Optional; see [Claude Code and Codex](#claude-code-and-codex)
 - **Anthropic, OpenAI, or your own model**: the deployment can offer one to everyone (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`), and each user can bring their own key, model and endpoint, including OpenAI-compatible servers such as vLLM, Ollama or LM Studio
 - **Secrets never leave**: every password, private key and passphrase Termi holds for you, plus anything that looks like a secret (keys in URLs, `password=…`, tokens), is removed before a message is sent or saved. The assistant knows your servers by name only, never their addresses or credentials
 - **Memory**: conversations are kept (encrypted), and the assistant remembers lasting facts about your setup; you can see, delete or turn off what it remembers
@@ -253,6 +253,30 @@ no separate migration step needed.
 
 ---
 
+### Claude Code and Codex
+
+Optional. A third service, the **runner**, holds Claude Code and Codex so that nothing has to be installed on your users' servers:
+
+```bash
+echo "AGENT_RUNNER_SECRET=$(openssl rand -base64 32)" >> .env
+docker compose -f docker-compose.yml -f docker-compose.runner.yml up -d --build
+```
+
+With another deploy tool, build `apps/runner/Dockerfile` (context `apps/runner`) and copy the settings of `docker-compose.runner.yml`:
+
+- **Runner:** `AGENT_RUNNER_SECRET`, `WEB_INTERNAL_URL` (the web app's private address), a permanent volume on `/data`, and the listed capabilities. It won't start without `NET_ADMIN`, because it needs it to close off your private network. Give it no public domain or port.
+- **Gateway:** `AGENT_RUNNER_URL` and the same `AGENT_RUNNER_SECRET`.
+- **Web app:** `AI_CLI_TOOLS=claude,codex`.
+
+What to know before you turn it on:
+
+- **Your agreement with Anthropic.** Offering Claude Code to others requires that you accept Anthropic's [Commercial Terms](https://www.anthropic.com/legal/commercial-terms), leave the program and its sign-in methods as they are, and let each user sign in and pay for themselves ([details](https://code.claude.com/docs/en/legal-and-compliance)). Termi is built to that; accepting the terms is up to you.
+- **Codex takes an API key only.** OpenAI's [sign-in terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) want ChatGPT plan sign-ins kept only where the user alone controls them, which a shared server isn't.
+- **You hold people's sign-ins.** Each user has their own Linux user and private folder in the runner, no way to the others or to your private network, and only web access (ports 80 and 443). Whoever has root on the host can still read the volume; protect it and its backups like passwords.
+- **Versions** are those at build time. Rebuild the image to update, or pin `CLAUDE_CODE_VERSION` and `CODEX_VERSION`.
+
+---
+
 ## 💻 Desktop App Installation
 
 Download the desktop app for your platform and architecture from the landing page.
@@ -374,6 +398,9 @@ npm run build:electron            # Package Electron app
 | `AI_API_KEY`                       | —                     | The provider's API key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` also work) |
 | `AI_MODEL`                         | `claude-opus-5-5` for Anthropic | Any model name; required for OpenAI-compatible servers |
 | `AI_BASE_URL`                      | —                     | Custom endpoint, e.g. `http://vllm:8000/v1` |
+| `AI_CLI_TOOLS`                     | —                     | Web app: offer `claude`, `codex` or both in the side panel (needs the runner, below) |
+| `AGENT_RUNNER_URL`                 | —                     | Gateway: where the runner is, e.g. `ws://runner:22082` |
+| `AGENT_RUNNER_SECRET`              | —                     | Gateway and runner: a secret only they share (≥32 chars) |
 | `SEARCH_INDEXING`                  | `on`                  | `off` keeps this instance out of search results (robots.txt, meta tags, X-Robots-Tag); the signed-in app is never indexed |
 | `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | — | Ownership tokens for Google Search Console / Bing Webmaster Tools |
 | `HSTS_PRELOAD`                     | `false`               | Send `includeSubDomains; preload` with HSTS (only for a domain you put on the preload list) |

@@ -26,6 +26,8 @@ interface SSHTerminalProps {
     /** Hands the parent a function that opens the find-in-output bar. */
     onSearchReady?: (open: () => void) => void;
     sessionId: string;
+    /** 'cli': Claude Code or Codex on the Termi server instead of a shell. */
+    protocol?: 'ssh' | 'cli';
     /**
      * The shell already exists on the gateway (a restored session): reattach
      * only, never open a new shell under this id.
@@ -59,6 +61,7 @@ interface SSHTerminalProps {
 
 export default function SSHTerminal({
     sessionId,
+    protocol = 'ssh',
     resume,
     serverId,
     connectionToken,
@@ -192,7 +195,7 @@ export default function SSHTerminal({
         // reattach: the gateway answers session-not-found instead of quietly
         // starting a new shell when it no longer has it.
         const resuming = liveSessionIdRef.current === sessionId;
-        const wsUrl = `${gatewayBase}/connect?protocol=ssh&serverId=${encodeURIComponent(serverId)}&sessionId=${encodeURIComponent(sessionId)}${resuming ? '&resume=1' : ''}`;
+        const wsUrl = `${gatewayBase}/connect?protocol=${protocol}&serverId=${encodeURIComponent(serverId)}&sessionId=${encodeURIComponent(sessionId)}${resuming ? '&resume=1' : ''}`;
 
         const ws = openGatewaySocket(wsUrl);
         ws.binaryType = 'arraybuffer'; // terminal output arrives as raw binary frames
@@ -275,7 +278,9 @@ export default function SSHTerminal({
                         retryCountRef.current = 0; // reset for future manual reconnects
                         liveSessionIdRef.current = null;
                         terminalInstance.current?.write(
-                            '\r\n\x1b[33mThe previous shell has ended. Starting a new one…\x1b[0m\r\n',
+                            protocol === 'cli'
+                                ? '\r\n\x1b[33mThis session has ended.\x1b[0m\r\n'
+                                : '\r\n\x1b[33mThe previous shell has ended. Starting a new one…\x1b[0m\r\n',
                         );
                         onSessionNotFoundRef.current?.();
                         break;
@@ -422,7 +427,7 @@ export default function SSHTerminal({
             if (wsRef.current !== ws) return;
             updateStatus('connecting');
         };
-    }, [serverId, sessionId, gatewayUrl, updateStatus, saveRecording]);
+    }, [serverId, sessionId, protocol, gatewayUrl, updateStatus, saveRecording]);
 
     /**
      * After a dropped connection: try again with backoff, forever. While the
@@ -526,17 +531,22 @@ export default function SSHTerminal({
         fitAddon.current = fit;
         terminal.loadAddon(fit);
         terminal.loadAddon(new WebLinksAddon());
-        attachSearchRef.current(terminal, (e) => suggestionsRef.current.onKey(e));
+        // What people type to an AI is no command history.
+        const suggests = protocol === 'ssh';
+        attachSearchRef.current(terminal, (e) =>
+            suggests ? suggestionsRef.current.onKey(e) : true,
+        );
         terminal.open(terminalRef.current);
         fit.fit();
-        const detachSuggestions = rootRef.current
-            ? suggestionsRef.current.attach(terminal, rootRef.current, (text) => {
-                  if (wsRef.current?.readyState === WebSocket.OPEN) {
-                      wsRef.current.send(TEXT_ENCODER.encode(text));
-                      onInputRef.current?.(text);
-                  }
-              })
-            : () => {};
+        const detachSuggestions =
+            suggests && rootRef.current
+                ? suggestionsRef.current.attach(terminal, rootRef.current, (text) => {
+                      if (wsRef.current?.readyState === WebSocket.OPEN) {
+                          wsRef.current.send(TEXT_ENCODER.encode(text));
+                          onInputRef.current?.(text);
+                      }
+                  })
+                : () => {};
 
         // Prevent native mobile keyboard from opening when terminal is tapped
         if (disableNativeKeyboard) {
@@ -557,7 +567,7 @@ export default function SSHTerminal({
                 wsRef.current.send(TEXT_ENCODER.encode(data));
                 onInputRef.current?.(data);
             }
-            suggestionsRef.current.onUserData(data);
+            if (suggests) suggestionsRef.current.onUserData(data);
         });
 
         onKeyHandlerReadyRef.current?.((key) => terminal.input(key));
@@ -581,7 +591,7 @@ export default function SSHTerminal({
         const resizeObserver = new ResizeObserver(handleResize);
         resizeObserver.observe(terminalRef.current);
 
-        terminal.write('Connecting to server...\r\n');
+        terminal.write(suggests ? 'Connecting to server...\r\n' : 'Starting...\r\n');
         retryCountRef.current = 0;
         connect().catch((err) => console.error('[SSHTerminal] initial connect error:', err));
 

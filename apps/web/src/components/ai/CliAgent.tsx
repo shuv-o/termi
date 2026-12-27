@@ -4,114 +4,221 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Play, Square } from 'lucide-react';
 
-import { CopyTextButton } from '@/components/common/CopyButton';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { CLI_TOOLS, startCommand, type CliToolId } from '@/lib/ai/cli-tools';
+import { Switch } from '@/components/ui/switch';
+import { CLI_TOOLS, type CliToolId } from '@/lib/ai/cli-tools';
+import type { AgentServerItem } from '@/lib/ai/useAgentServers';
+import { useCliSteps } from '@/lib/ai/useCliSteps';
 import { requestConnection, type ConnectionGrant } from '@/lib/gateway/connect';
+import { AgentConsent } from './AgentAccess';
+import { AgentStep } from './AgentStep';
 
 const SSHTerminal = dynamic(() => import('@/components/terminal/SSHTerminal'), { ssr: false });
 
+interface Shell {
+    id: string;
+    grant: ConnectionGrant;
+    /** Found again after a reload, rather than started here. */
+    resume: boolean;
+}
+
+/** The session of this terminal, so a reload of the page finds it again. */
+const remember = (key: string, id: string | null) => {
+    try {
+        if (id) sessionStorage.setItem(key, id);
+        else sessionStorage.removeItem(key);
+    } catch {
+        /* private window */
+    }
+};
+const remembered = (key: string) => {
+    try {
+        return sessionStorage.getItem(key);
+    } catch {
+        return null;
+    }
+};
+
 /**
- * Claude Code or Codex in the side panel: a second shell on the user's server
- * with the program started in it. The user signs in inside the program; Termi
- * only shows its terminal (see lib/ai/cli-tools.ts for why).
+ * Claude Code or Codex in the side panel. The program runs on the Termi
+ * server, never on the user's own (see lib/ai/cli-tools.ts); this shows its
+ * terminal and, below it, what Termi asks before anything runs on a server.
  */
 export function CliAgent({
     tool,
+    paneId,
     serverId,
     serverName,
-    userId,
-    shared,
+    servers,
+    setEnabled,
 }: {
     tool: CliToolId;
+    paneId: string;
+    /** The server that is open beside it. */
     serverId: string;
     serverName: string;
-    /** Keeps this person's sign-in apart from other Termi users'. */
-    userId: string;
-    /** Someone else's server. */
-    shared: boolean;
+    servers: AgentServerItem[];
+    setEnabled: (id: string, enabled: boolean) => Promise<string | null>;
 }) {
     const t = CLI_TOOLS[tool];
-    const [folder, setFolder] = useState('');
-    const [shell, setShell] = useState<{ id: string; grant: ConnectionGrant; line: string } | null>(
-        null,
-    );
+    const key = `termi-cli:${tool}:${paneId}`;
+    const [shell, setShell] = useState<Shell | null>(null);
     const [starting, setStarting] = useState(false);
+    const [ended, setEnded] = useState(false);
+    const [asking, setAsking] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const ws = useRef<WebSocket | null>(null);
-    // Typed once: a reconnect returns to the program already running.
-    const typed = useRef(false);
-    const type = useRef<((text: string) => void) | null>(null);
+    const { steps, answer, error: answerError } = useCliSteps(ended ? null : (shell?.id ?? null));
 
-    /** End the shell on the gateway; otherwise it would stay open in the background. */
-    const closeShell = useCallback(() => {
+    const connect = useCallback(
+        (sessionId: string, resume: boolean) =>
+            requestConnection({ protocol: 'cli', tool, sessionId, serverId, resume }, 'gateway'),
+        [tool, serverId],
+    );
+    const id = shell?.id;
+    const renewToken = useCallback(async () => (await connect(id!, true)).token, [connect, id]);
+
+    const open = useCallback(
+        async (sessionId: string, resume: boolean) => {
+            setStarting(true);
+            setError(null);
+            setEnded(false);
+            try {
+                const grant = await connect(sessionId, resume);
+                remember(key, sessionId);
+                setShell({ id: sessionId, grant, resume });
+            } catch (err) {
+                remember(key, null);
+                if (!resume) setError((err as Error).message || 'Could not start it.');
+            } finally {
+                setStarting(false);
+            }
+        },
+        [connect, key],
+    );
+
+    // A terminal that reconnected as a new shell keeps its session.
+    useEffect(() => {
+        if (id && !ended) remember(key, id);
+    }, [key, id, ended]);
+
+    // After a reload: back to the session that is still running.
+    const looked = useRef(false);
+    useEffect(() => {
+        if (looked.current) return;
+        looked.current = true;
+        const last = remembered(key);
+        if (last) void open(last, true);
+    }, [key, open]);
+
+    // Closing the terminal ends the session, which otherwise would go on
+    // unseen. A reload doesn't get here, so that keeps it.
+    const ws = useRef<WebSocket | null>(null);
+    const end = useCallback(() => {
+        remember(key, null);
         if (ws.current?.readyState === WebSocket.OPEN)
             ws.current.send(JSON.stringify({ type: 'close-session' }));
         ws.current = null;
-    }, []);
-    useEffect(() => closeShell, [closeShell]);
+    }, [key]);
+    const alive = useRef(true);
+    useEffect(() => {
+        alive.current = true;
+        return () => {
+            alive.current = false;
+            // Development mounts twice in a row; only a real goodbye counts.
+            setTimeout(() => {
+                if (!alive.current) end();
+            }, 0);
+        };
+    }, [end]);
 
-    const connect = useCallback(
-        () => requestConnection({ serverId, protocol: 'ssh' }, 'gateway'),
-        [serverId],
-    );
-    const renewToken = useCallback(async () => (await connect()).token, [connect]);
-
-    const start = async () => {
-        const line = startCommand(tool, folder, userId);
-        if (!line) return setError('Enter the folder on one line.');
-        setStarting(true);
+    const stop = () => {
+        if (id) void fetch(`/api/ai/cli/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        end();
+        setShell(null);
         setError(null);
-        try {
-            typed.current = false;
-            setShell({ id: crypto.randomUUID(), grant: await connect(), line });
-        } catch (err) {
-            setError((err as Error).message || 'Could not connect to the server.');
-        } finally {
-            setStarting(false);
-        }
     };
 
+    const own = servers.find((s) => s.id === serverId && !s.needsKey) ?? null;
+    const ready = servers.filter((s) => s.enabled && !s.needsKey);
+    const allow = async (on: boolean) => {
+        setAsking(false);
+        setError(await setEnabled(serverId, on));
+    };
+    const access = own && (
+        <label className="flex items-center gap-2 text-xs">
+            <Switch
+                checked={own.enabled}
+                onCheckedChange={(on) => (on ? setAsking(true) : void allow(false))}
+            />
+            Let it work on this server
+        </label>
+    );
+    const consent = asking && (
+        <AgentConsent
+            serverName={serverName}
+            onAllow={() => allow(true)}
+            onCancel={() => setAsking(false)}
+        />
+    );
+
     if (shell) {
+        const problem = error ?? answerError;
         return (
             <div className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1">
                     <SSHTerminal
                         key={shell.id}
+                        protocol="cli"
                         sessionId={shell.id}
-                        serverId={serverId}
+                        resume={shell.resume}
+                        serverId="cli"
                         connectionToken={shell.grant.token}
                         gatewayUrl={shell.grant.gatewayUrl ?? undefined}
                         renewToken={renewToken}
                         onWebSocketCreated={(s) => {
                             if (s) ws.current = s;
                         }}
-                        onKeyHandlerReady={(press) => {
-                            type.current = press;
+                        onSessionNotFound={() => {
+                            remember(key, null);
+                            if (shell.resume) setShell(null);
+                            else setEnded(true);
                         }}
-                        onShellOpen={() => {
-                            if (typed.current) return;
-                            typed.current = true;
-                            type.current?.(`${shell.line}\r`);
+                        onDisconnect={() => {
+                            remember(key, null);
+                            setEnded(true);
                         }}
                         onError={setError}
                     />
                 </div>
-                <div className="flex items-center gap-2 border-t border-border px-3 py-2">
-                    <p className="min-w-0 flex-1 truncate text-xs text-danger">{error}</p>
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                            closeShell();
-                            setShell(null);
-                            setError(null);
-                        }}
+                {(steps.length > 0 || consent) && (
+                    <div
+                        role="region"
+                        aria-label="Waiting for your answer"
+                        aria-live="polite"
+                        className="max-h-[60%] shrink-0 space-y-3 overflow-y-auto border-t border-border p-3"
                     >
+                        {consent}
+                        {steps.map((s) => (
+                            <div key={s.id} className="space-y-1.5">
+                                <p className="text-xs text-muted-foreground">
+                                    {t.name} wants to do this on{' '}
+                                    <span className="font-medium text-foreground">
+                                        {s.serverName}
+                                    </span>
+                                </p>
+                                <AgentStep step={s} onAnswer={answer} />
+                            </div>
+                        ))}
+                    </div>
+                )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-3 py-2">
+                    {access}
+                    <p role="alert" className="min-w-0 flex-1 text-xs text-danger">
+                        {problem}
+                    </p>
+                    <Button size="sm" variant="outline" onClick={stop}>
                         <Square />
-                        End session
+                        {ended ? 'Close' : 'End session'}
                     </Button>
                 </div>
             </div>
@@ -123,70 +230,46 @@ export function CliAgent({
             className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm"
             onSubmit={(e) => {
                 e.preventDefault();
-                void start();
+                void open(crypto.randomUUID(), false);
             }}
         >
             <div className="space-y-1.5">
-                <p className="font-medium">
-                    Run {t.name} on {serverName}
-                </p>
+                <p className="font-medium">Use {t.name} on your servers</p>
                 <p className="text-muted-foreground">
-                    It runs on your server and uses {t.account}. {t.signIn}
+                    It runs on the Termi server, so nothing is installed on yours. {t.signIn}
                 </p>
             </div>
-            <div className="space-y-1.5">
-                <Label htmlFor={`cli-folder-${tool}`}>Folder to work in</Label>
-                <Input
-                    id={`cli-folder-${tool}`}
-                    className="data"
-                    value={folder}
-                    onChange={(e) => setFolder(e.target.value)}
-                    placeholder="~ (home folder)"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                />
+            <div className="space-y-2">
+                {access}
+                <p className="text-xs text-muted-foreground">
+                    {ready.length === 0
+                        ? own
+                            ? 'It can only work on servers you turn on.'
+                            : 'It can only work on your own SSH servers. Open one and turn it on there.'
+                        : `It can work on ${ready.map((s) => s.name).join(', ')}.`}
+                </p>
             </div>
-            {error && <p className="text-danger">{error}</p>}
+            {consent}
+            {error && (
+                <p role="alert" className="text-danger">
+                    {error}
+                </p>
+            )}
             <Button type="submit" size="sm" disabled={starting}>
                 <Play />
-                {starting ? 'Connecting' : `Start ${t.name}`}
+                {starting ? 'Starting' : `Start ${t.name}`}
             </Button>
-            <div className="space-y-1.5 border-t border-border pt-4">
-                <p className="text-muted-foreground">
-                    Not on this server yet? Run its installer in the terminal (
-                    <a
-                        href={t.docs}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2 hover:text-foreground"
-                    >
-                        instructions
-                    </a>
-                    ):
-                </p>
-                <div className="flex items-center gap-2 rounded-md bg-[var(--terminal-bg)] py-1 pl-3 pr-1">
-                    <code className="data min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-xs">
-                        {t.install}
-                    </code>
-                    <CopyTextButton text={t.install} label="Copy" />
-                </div>
-            </div>
-            <div className="space-y-2 text-xs text-muted-foreground">
-                <p>
-                    You use your own account: your sign-in is kept in your own folder on the server,
-                    apart from other Termi users. Termi doesn&apos;t read or save it.
-                </p>
-                <p className={shared ? 'text-warning' : undefined}>
-                    {shared
-                        ? `${serverName} belongs to someone else. Anyone who can log in to it with the same Linux user, or as root, could open that folder. Sign in only if you trust them.`
-                        : 'Anyone who logs in to this server with the same Linux user, or as root, could open that folder. If you share the server, give each person their own Linux user.'}
-                </p>
-                <p>
-                    {t.name} asks for permission in its own way; the rules of Termi&apos;s assistant
-                    don&apos;t apply to it.
-                </p>
-            </div>
+            <ul className="ml-4 list-disc space-y-1.5 border-t border-border pt-4 text-xs text-muted-foreground">
+                <li>
+                    It looks around by itself. Changes wait for your answer below its window, and
+                    everything it runs is logged.
+                </li>
+                <li>
+                    Your sign-in and its history are kept on the Termi server in your own private
+                    folder, apart from other users. The people who run this Termi could technically
+                    open it. Type /logout in {t.name} to remove your sign-in.
+                </li>
+            </ul>
         </form>
     );
 }

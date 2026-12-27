@@ -1,0 +1,14 @@
+# What a user of this container can't change.
+
+# OpenAI's sign-in terms want ChatGPT plan tokens kept only where the user alone
+# controls them, which a shared server isn't. An API key is the user's to place.
+# https://openai.com/policies/sign-in-with-chatgpt-terms/
+allowed_login_methods = ["api"]
+allowed_sandbox_modes = ["read-only"]
+
+[features]
+shell_tool = false
+unified_exec = false
+apps = false
+plugins = false
+computer_use = false

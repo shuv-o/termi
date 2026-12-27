@@ -55,6 +55,8 @@ export function connectionLabel(c: LiveConnectionItem): string {
             return 'Telnet';
         case 'local':
             return 'Gateway shell';
+        case 'cli':
+            return 'Claude Code or Codex';
         case 'tunnel': {
             const d = c.detail ?? {};
             if (d.forward === 'dynamic') return 'SOCKS proxy';
@@ -72,7 +74,7 @@ export function connectionLabel(c: LiveConnectionItem): string {
 export function connectionTitle(c: LiveConnectionItem): string {
     if (c.serverName) return c.serverName;
     if (c.kind === 'guest') return 'Shared session';
-    if (c.protocol === 'local') return 'Termi server';
+    if (c.protocol === 'local' || c.protocol === 'cli') return 'Termi server';
     return 'Removed server';
 }
 

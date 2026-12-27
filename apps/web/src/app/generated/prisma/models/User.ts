@@ -408,6 +408,7 @@ export type UserWhereInput = {
   aiSettings?: Prisma.XOR<Prisma.AiSettingsNullableScalarRelationFilter, Prisma.AiSettingsWhereInput> | null
   aiConversations?: Prisma.AiConversationListRelationFilter
   aiMemories?: Prisma.AiMemoryListRelationFilter
+  aiAgentRuns?: Prisma.AiAgentRunListRelationFilter
   devices?: Prisma.DeviceListRelationFilter
 }
 
@@ -462,6 +463,7 @@ export type UserOrderByWithRelationInput = {
   aiSettings?: Prisma.AiSettingsOrderByWithRelationInput
   aiConversations?: Prisma.AiConversationOrderByRelationAggregateInput
   aiMemories?: Prisma.AiMemoryOrderByRelationAggregateInput
+  aiAgentRuns?: Prisma.AiAgentRunOrderByRelationAggregateInput
   devices?: Prisma.DeviceOrderByRelationAggregateInput
 }
 
@@ -519,6 +521,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   aiSettings?: Prisma.XOR<Prisma.AiSettingsNullableScalarRelationFilter, Prisma.AiSettingsWhereInput> | null
   aiConversations?: Prisma.AiConversationListRelationFilter
   aiMemories?: Prisma.AiMemoryListRelationFilter
+  aiAgentRuns?: Prisma.AiAgentRunListRelationFilter
   devices?: Prisma.DeviceListRelationFilter
 }, "id" | "email">
 
@@ -639,6 +642,7 @@ export type UserCreateInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -693,6 +697,7 @@ export type UserUncheckedCreateInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -747,6 +752,7 @@ export type UserUpdateInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -801,6 +807,7 @@ export type UserUncheckedUpdateInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1360,6 +1367,20 @@ export type UserUpdateOneRequiredWithoutAiConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiConversationsInput, Prisma.UserUpdateWithoutAiConversationsInput>, Prisma.UserUncheckedUpdateWithoutAiConversationsInput>
 }
 
+export type UserCreateNestedOneWithoutAiAgentRunsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiAgentRunsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAiAgentRunsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiAgentRunsInput
+  upsert?: Prisma.UserUpsertWithoutAiAgentRunsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiAgentRunsInput, Prisma.UserUpdateWithoutAiAgentRunsInput>, Prisma.UserUncheckedUpdateWithoutAiAgentRunsInput>
+}
+
 export type UserCreateNestedOneWithoutAiMemoriesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAiMemoriesInput, Prisma.UserUncheckedCreateWithoutAiMemoriesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiMemoriesInput
@@ -1438,6 +1459,7 @@ export type UserCreateWithoutSessionsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -1491,6 +1513,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1560,6 +1583,7 @@ export type UserUpdateWithoutSessionsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -1613,6 +1637,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1666,6 +1691,7 @@ export type UserCreateWithoutServerGroupsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -1719,6 +1745,7 @@ export type UserUncheckedCreateWithoutServerGroupsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1788,6 +1815,7 @@ export type UserUpdateWithoutServerGroupsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -1841,6 +1869,7 @@ export type UserUncheckedUpdateWithoutServerGroupsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1894,6 +1923,7 @@ export type UserCreateWithoutServersInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -1947,6 +1977,7 @@ export type UserUncheckedCreateWithoutServersInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2016,6 +2047,7 @@ export type UserUpdateWithoutServersInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -2069,6 +2101,7 @@ export type UserUncheckedUpdateWithoutServersInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2122,6 +2155,7 @@ export type UserCreateWithoutPersistentSessionsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -2175,6 +2209,7 @@ export type UserUncheckedCreateWithoutPersistentSessionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2244,6 +2279,7 @@ export type UserUpdateWithoutPersistentSessionsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -2297,6 +2333,7 @@ export type UserUncheckedUpdateWithoutPersistentSessionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2350,6 +2387,7 @@ export type UserCreateWithoutAuditLogsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -2403,6 +2441,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2472,6 +2511,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -2525,6 +2565,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2578,6 +2619,7 @@ export type UserCreateWithoutOauthAccountsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -2631,6 +2673,7 @@ export type UserUncheckedCreateWithoutOauthAccountsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2700,6 +2743,7 @@ export type UserUpdateWithoutOauthAccountsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -2753,6 +2797,7 @@ export type UserUncheckedUpdateWithoutOauthAccountsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2806,6 +2851,7 @@ export type UserCreateWithoutPasskeysInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -2859,6 +2905,7 @@ export type UserUncheckedCreateWithoutPasskeysInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2928,6 +2975,7 @@ export type UserUpdateWithoutPasskeysInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -2981,6 +3029,7 @@ export type UserUncheckedUpdateWithoutPasskeysInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3034,6 +3083,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -3087,6 +3137,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3156,6 +3207,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -3209,6 +3261,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3262,6 +3315,7 @@ export type UserCreateWithoutMonitorConfigsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -3315,6 +3369,7 @@ export type UserUncheckedCreateWithoutMonitorConfigsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3384,6 +3439,7 @@ export type UserUpdateWithoutMonitorConfigsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -3437,6 +3493,7 @@ export type UserUncheckedUpdateWithoutMonitorConfigsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3490,6 +3547,7 @@ export type UserCreateWithoutRecordingsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -3543,6 +3601,7 @@ export type UserUncheckedCreateWithoutRecordingsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3612,6 +3671,7 @@ export type UserUpdateWithoutRecordingsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -3665,6 +3725,7 @@ export type UserUncheckedUpdateWithoutRecordingsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3718,6 +3779,7 @@ export type UserCreateWithoutTunnelSessionsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -3771,6 +3833,7 @@ export type UserUncheckedCreateWithoutTunnelSessionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3840,6 +3903,7 @@ export type UserUpdateWithoutTunnelSessionsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -3893,6 +3957,7 @@ export type UserUncheckedUpdateWithoutTunnelSessionsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3946,6 +4011,7 @@ export type UserCreateWithoutRecoveryCodesInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -3999,6 +4065,7 @@ export type UserUncheckedCreateWithoutRecoveryCodesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4068,6 +4135,7 @@ export type UserUpdateWithoutRecoveryCodesInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -4121,6 +4189,7 @@ export type UserUncheckedUpdateWithoutRecoveryCodesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4174,6 +4243,7 @@ export type UserCreateWithoutEmailOTPsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -4227,6 +4297,7 @@ export type UserUncheckedCreateWithoutEmailOTPsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4296,6 +4367,7 @@ export type UserUpdateWithoutEmailOTPsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -4349,6 +4421,7 @@ export type UserUncheckedUpdateWithoutEmailOTPsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4402,6 +4475,7 @@ export type UserCreateWithoutCommandSnippetsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -4455,6 +4529,7 @@ export type UserUncheckedCreateWithoutCommandSnippetsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4524,6 +4599,7 @@ export type UserUpdateWithoutCommandSnippetsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -4577,6 +4653,7 @@ export type UserUncheckedUpdateWithoutCommandSnippetsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4630,6 +4707,7 @@ export type UserCreateWithoutKeychainCredentialsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -4683,6 +4761,7 @@ export type UserUncheckedCreateWithoutKeychainCredentialsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4752,6 +4831,7 @@ export type UserUpdateWithoutKeychainCredentialsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -4805,6 +4885,7 @@ export type UserUncheckedUpdateWithoutKeychainCredentialsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4858,6 +4939,7 @@ export type UserCreateWithoutSentInvitationsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -4911,6 +4993,7 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4980,6 +5063,7 @@ export type UserUpdateWithoutSentInvitationsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -5033,6 +5117,7 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5086,6 +5171,7 @@ export type UserCreateWithoutOwnedSharesInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -5139,6 +5225,7 @@ export type UserUncheckedCreateWithoutOwnedSharesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5197,6 +5284,7 @@ export type UserCreateWithoutReceivedSharesInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -5250,6 +5338,7 @@ export type UserUncheckedCreateWithoutReceivedSharesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5319,6 +5408,7 @@ export type UserUpdateWithoutOwnedSharesInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -5372,6 +5462,7 @@ export type UserUncheckedUpdateWithoutOwnedSharesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5436,6 +5527,7 @@ export type UserUpdateWithoutReceivedSharesInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -5489,6 +5581,7 @@ export type UserUncheckedUpdateWithoutReceivedSharesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5542,6 +5635,7 @@ export type UserCreateWithoutWorkspacesInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -5595,6 +5689,7 @@ export type UserUncheckedCreateWithoutWorkspacesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5664,6 +5759,7 @@ export type UserUpdateWithoutWorkspacesInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -5717,6 +5813,7 @@ export type UserUncheckedUpdateWithoutWorkspacesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5770,6 +5867,7 @@ export type UserCreateWithoutTeamMembershipsInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -5823,6 +5921,7 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5892,6 +5991,7 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -5945,6 +6045,7 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5998,6 +6099,7 @@ export type UserCreateWithoutSshSecurityKeysInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -6051,6 +6153,7 @@ export type UserUncheckedCreateWithoutSshSecurityKeysInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6120,6 +6223,7 @@ export type UserUpdateWithoutSshSecurityKeysInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -6173,6 +6277,7 @@ export type UserUncheckedUpdateWithoutSshSecurityKeysInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6226,6 +6331,7 @@ export type UserCreateWithoutAiSettingsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -6279,6 +6385,7 @@ export type UserUncheckedCreateWithoutAiSettingsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6348,6 +6455,7 @@ export type UserUpdateWithoutAiSettingsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -6401,6 +6509,7 @@ export type UserUncheckedUpdateWithoutAiSettingsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6454,6 +6563,7 @@ export type UserCreateWithoutAiConversationsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyCreateNestedManyWithoutUserInput
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -6507,6 +6617,7 @@ export type UserUncheckedCreateWithoutAiConversationsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedCreateNestedManyWithoutUserInput
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6576,6 +6687,7 @@ export type UserUpdateWithoutAiConversationsInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUpdateManyWithoutUserNestedInput
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -6628,6 +6740,239 @@ export type UserUncheckedUpdateWithoutAiConversationsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedUpdateManyWithoutUserNestedInput
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
+  aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAiAgentRunsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  totpSecret?: string | null
+  totpEnabled?: boolean
+  emailOtpEnabled?: boolean
+  twoFactorMethod?: $Enums.TwoFactorMethod
+  masterKeyHash?: string | null
+  masterKeySalt?: string | null
+  passwordResetToken?: string | null
+  passwordResetExpiresAt?: Date | string | null
+  isActive?: boolean
+  isVerified?: boolean
+  emailVerificationToken?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  failedLoginCount?: number
+  lockoutUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  passkeyEnabled?: boolean
+  passwordLoginDisabled?: boolean
+  lockAfterMinutes?: number | null
+  appearance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardedAt?: Date | string | null
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  serverGroups?: Prisma.ServerGroupCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  recoveryCodes?: Prisma.RecoveryCodeCreateNestedManyWithoutUserInput
+  emailOTPs?: Prisma.EmailOTPCreateNestedManyWithoutUserInput
+  passkeys?: Prisma.PasskeyCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  monitorConfigs?: Prisma.ServerMonitorConfigCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutUserInput
+  persistentSessions?: Prisma.PersistentSessionCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.ServerInvitationCreateNestedManyWithoutInviterInput
+  ownedShares?: Prisma.ServerShareCreateNestedManyWithoutOwnerInput
+  receivedShares?: Prisma.ServerShareCreateNestedManyWithoutSharedWithInput
+  keychainCredentials?: Prisma.KeychainCredentialCreateNestedManyWithoutUserInput
+  commandSnippets?: Prisma.CommandSnippetCreateNestedManyWithoutUserInput
+  recordings?: Prisma.RecordingCreateNestedManyWithoutUserInput
+  tunnelSessions?: Prisma.TunnelSessionCreateNestedManyWithoutUserInput
+  workspaces?: Prisma.WorkspaceCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
+  sshSecurityKeys?: Prisma.SshSecurityKeyCreateNestedManyWithoutUserInput
+  aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAiAgentRunsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  totpSecret?: string | null
+  totpEnabled?: boolean
+  emailOtpEnabled?: boolean
+  twoFactorMethod?: $Enums.TwoFactorMethod
+  masterKeyHash?: string | null
+  masterKeySalt?: string | null
+  passwordResetToken?: string | null
+  passwordResetExpiresAt?: Date | string | null
+  isActive?: boolean
+  isVerified?: boolean
+  emailVerificationToken?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  failedLoginCount?: number
+  lockoutUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  passkeyEnabled?: boolean
+  passwordLoginDisabled?: boolean
+  lockAfterMinutes?: number | null
+  appearance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardedAt?: Date | string | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  serverGroups?: Prisma.ServerGroupUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  recoveryCodes?: Prisma.RecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  emailOTPs?: Prisma.EmailOTPUncheckedCreateNestedManyWithoutUserInput
+  passkeys?: Prisma.PasskeyUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  monitorConfigs?: Prisma.ServerMonitorConfigUncheckedCreateNestedManyWithoutUserInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutUserInput
+  persistentSessions?: Prisma.PersistentSessionUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.ServerInvitationUncheckedCreateNestedManyWithoutInviterInput
+  ownedShares?: Prisma.ServerShareUncheckedCreateNestedManyWithoutOwnerInput
+  receivedShares?: Prisma.ServerShareUncheckedCreateNestedManyWithoutSharedWithInput
+  keychainCredentials?: Prisma.KeychainCredentialUncheckedCreateNestedManyWithoutUserInput
+  commandSnippets?: Prisma.CommandSnippetUncheckedCreateNestedManyWithoutUserInput
+  recordings?: Prisma.RecordingUncheckedCreateNestedManyWithoutUserInput
+  tunnelSessions?: Prisma.TunnelSessionUncheckedCreateNestedManyWithoutUserInput
+  workspaces?: Prisma.WorkspaceUncheckedCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
+  sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedCreateNestedManyWithoutUserInput
+  aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAiAgentRunsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+}
+
+export type UserUpsertWithoutAiAgentRunsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAiAgentRunsInput, Prisma.UserUncheckedUpdateWithoutAiAgentRunsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiAgentRunsInput, Prisma.UserUncheckedCreateWithoutAiAgentRunsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAiAgentRunsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAiAgentRunsInput, Prisma.UserUncheckedUpdateWithoutAiAgentRunsInput>
+}
+
+export type UserUpdateWithoutAiAgentRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailOtpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  twoFactorMethod?: Prisma.EnumTwoFactorMethodFieldUpdateOperationsInput | $Enums.TwoFactorMethod
+  masterKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  masterKeySalt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerificationToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passkeyEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lockAfterMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  appearance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  serverGroups?: Prisma.ServerGroupUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  recoveryCodes?: Prisma.RecoveryCodeUpdateManyWithoutUserNestedInput
+  emailOTPs?: Prisma.EmailOTPUpdateManyWithoutUserNestedInput
+  passkeys?: Prisma.PasskeyUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  monitorConfigs?: Prisma.ServerMonitorConfigUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutUserNestedInput
+  persistentSessions?: Prisma.PersistentSessionUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.ServerInvitationUpdateManyWithoutInviterNestedInput
+  ownedShares?: Prisma.ServerShareUpdateManyWithoutOwnerNestedInput
+  receivedShares?: Prisma.ServerShareUpdateManyWithoutSharedWithNestedInput
+  keychainCredentials?: Prisma.KeychainCredentialUpdateManyWithoutUserNestedInput
+  commandSnippets?: Prisma.CommandSnippetUpdateManyWithoutUserNestedInput
+  recordings?: Prisma.RecordingUpdateManyWithoutUserNestedInput
+  tunnelSessions?: Prisma.TunnelSessionUpdateManyWithoutUserNestedInput
+  workspaces?: Prisma.WorkspaceUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
+  sshSecurityKeys?: Prisma.SshSecurityKeyUpdateManyWithoutUserNestedInput
+  aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAiAgentRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailOtpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  twoFactorMethod?: Prisma.EnumTwoFactorMethodFieldUpdateOperationsInput | $Enums.TwoFactorMethod
+  masterKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  masterKeySalt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordResetExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerificationToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passkeyEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lockAfterMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  appearance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  onboardedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  serverGroups?: Prisma.ServerGroupUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  recoveryCodes?: Prisma.RecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  emailOTPs?: Prisma.EmailOTPUncheckedUpdateManyWithoutUserNestedInput
+  passkeys?: Prisma.PasskeyUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  monitorConfigs?: Prisma.ServerMonitorConfigUncheckedUpdateManyWithoutUserNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutUserNestedInput
+  persistentSessions?: Prisma.PersistentSessionUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.ServerInvitationUncheckedUpdateManyWithoutInviterNestedInput
+  ownedShares?: Prisma.ServerShareUncheckedUpdateManyWithoutOwnerNestedInput
+  receivedShares?: Prisma.ServerShareUncheckedUpdateManyWithoutSharedWithNestedInput
+  keychainCredentials?: Prisma.KeychainCredentialUncheckedUpdateManyWithoutUserNestedInput
+  commandSnippets?: Prisma.CommandSnippetUncheckedUpdateManyWithoutUserNestedInput
+  recordings?: Prisma.RecordingUncheckedUpdateManyWithoutUserNestedInput
+  tunnelSessions?: Prisma.TunnelSessionUncheckedUpdateManyWithoutUserNestedInput
+  workspaces?: Prisma.WorkspaceUncheckedUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedUpdateManyWithoutUserNestedInput
+  aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6682,6 +7027,7 @@ export type UserCreateWithoutAiMemoriesInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyCreateNestedManyWithoutUserInput
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
 }
 
@@ -6735,6 +7081,7 @@ export type UserUncheckedCreateWithoutAiMemoriesInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedCreateNestedManyWithoutUserInput
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6804,6 +7151,7 @@ export type UserUpdateWithoutAiMemoriesInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUpdateManyWithoutUserNestedInput
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
 }
 
@@ -6857,6 +7205,7 @@ export type UserUncheckedUpdateWithoutAiMemoriesInput = {
   sshSecurityKeys?: Prisma.SshSecurityKeyUncheckedUpdateManyWithoutUserNestedInput
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6911,6 +7260,7 @@ export type UserCreateWithoutDevicesInput = {
   aiSettings?: Prisma.AiSettingsCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDevicesInput = {
@@ -6964,6 +7314,7 @@ export type UserUncheckedCreateWithoutDevicesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
   aiMemories?: Prisma.AiMemoryUncheckedCreateNestedManyWithoutUserInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDevicesInput = {
@@ -7033,6 +7384,7 @@ export type UserUpdateWithoutDevicesInput = {
   aiSettings?: Prisma.AiSettingsUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDevicesInput = {
@@ -7086,6 +7438,7 @@ export type UserUncheckedUpdateWithoutDevicesInput = {
   aiSettings?: Prisma.AiSettingsUncheckedUpdateOneWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   aiMemories?: Prisma.AiMemoryUncheckedUpdateManyWithoutUserNestedInput
+  aiAgentRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -7117,6 +7470,7 @@ export type UserCountOutputType = {
   sshSecurityKeys: number
   aiConversations: number
   aiMemories: number
+  aiAgentRuns: number
   devices: number
 }
 
@@ -7144,6 +7498,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sshSecurityKeys?: boolean | UserCountOutputTypeCountSshSecurityKeysArgs
   aiConversations?: boolean | UserCountOutputTypeCountAiConversationsArgs
   aiMemories?: boolean | UserCountOutputTypeCountAiMemoriesArgs
+  aiAgentRuns?: boolean | UserCountOutputTypeCountAiAgentRunsArgs
   devices?: boolean | UserCountOutputTypeCountDevicesArgs
 }
 
@@ -7321,6 +7676,13 @@ export type UserCountOutputTypeCountAiMemoriesArgs<ExtArgs extends runtime.Types
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountAiAgentRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiAgentRunWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DeviceWhereInput
 }
@@ -7377,6 +7739,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   aiSettings?: boolean | Prisma.User$aiSettingsArgs<ExtArgs>
   aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
   aiMemories?: boolean | Prisma.User$aiMemoriesArgs<ExtArgs>
+  aiAgentRuns?: boolean | Prisma.User$aiAgentRunsArgs<ExtArgs>
   devices?: boolean | Prisma.User$devicesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -7494,6 +7857,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   aiSettings?: boolean | Prisma.User$aiSettingsArgs<ExtArgs>
   aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
   aiMemories?: boolean | Prisma.User$aiMemoriesArgs<ExtArgs>
+  aiAgentRuns?: boolean | Prisma.User$aiAgentRunsArgs<ExtArgs>
   devices?: boolean | Prisma.User$devicesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -7527,6 +7891,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     aiSettings: Prisma.$AiSettingsPayload<ExtArgs> | null
     aiConversations: Prisma.$AiConversationPayload<ExtArgs>[]
     aiMemories: Prisma.$AiMemoryPayload<ExtArgs>[]
+    aiAgentRuns: Prisma.$AiAgentRunPayload<ExtArgs>[]
     devices: Prisma.$DevicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -7986,6 +8351,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   aiSettings<T extends Prisma.User$aiSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiSettingsArgs<ExtArgs>>): Prisma.Prisma__AiSettingsClient<runtime.Types.Result.GetResult<Prisma.$AiSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   aiConversations<T extends Prisma.User$aiConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiMemories<T extends Prisma.User$aiMemoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiMemoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiMemoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiAgentRuns<T extends Prisma.User$aiAgentRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiAgentRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   devices<T extends Prisma.User$devicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$devicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -9003,6 +9369,30 @@ export type User$aiMemoriesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.AiMemoryScalarFieldEnum | Prisma.AiMemoryScalarFieldEnum[]
+}
+
+/**
+ * User.aiAgentRuns
+ */
+export type User$aiAgentRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiAgentRun
+   */
+  select?: Prisma.AiAgentRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiAgentRun
+   */
+  omit?: Prisma.AiAgentRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiAgentRunInclude<ExtArgs> | null
+  where?: Prisma.AiAgentRunWhereInput
+  orderBy?: Prisma.AiAgentRunOrderByWithRelationInput | Prisma.AiAgentRunOrderByWithRelationInput[]
+  cursor?: Prisma.AiAgentRunWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiAgentRunScalarFieldEnum | Prisma.AiAgentRunScalarFieldEnum[]
 }
 
 /**

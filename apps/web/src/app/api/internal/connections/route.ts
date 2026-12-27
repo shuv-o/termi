@@ -25,7 +25,7 @@ const schema = z.object({
                 userId: id,
                 sid: id.nullable(),
                 kind: z.enum(['session', 'guest', 'socket']),
-                protocol: z.enum(['ssh', 'scp', 'rdp', 'vnc', 'telnet', 'local', 'tunnel']),
+                protocol: z.enum(['ssh', 'scp', 'rdp', 'vnc', 'telnet', 'local', 'tunnel', 'cli']),
                 serverId: id.optional(),
                 sessionId: id.optional(),
                 attached: z.boolean(),

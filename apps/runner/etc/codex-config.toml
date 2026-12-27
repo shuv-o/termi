@@ -1,0 +1,15 @@
+# Codex on the Termi server: Termi's tools instead of a shell on this machine.
+sandbox_mode = "read-only"
+check_for_update_on_startup = false
+
+[features]
+shell_tool = false
+unified_exec = false
+
+[mcp_servers.termi]
+# The relay in this container (apps/runner/src/relay.ts).
+url = "http://127.0.0.1:22083/mcp"
+bearer_token_env_var = "TERMI_MCP_TOKEN"
+# A step waits for the user's answer in Termi, which does the asking.
+tool_timeout_sec = 7200
+default_tools_approval_mode = "approve"

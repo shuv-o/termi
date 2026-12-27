@@ -540,6 +540,7 @@ export function TerminalPane({
                         } ${aiWide ? 'md:w-[48%]' : 'md:w-80 lg:w-[26rem]'}`}
                     >
                         <AskAiPanel
+                            paneId={session.sessionId}
                             serverId={session.serverId}
                             serverName={session.serverName}
                             readScreen={() => screenReaders.current.get(activeShellId)?.() ?? ''}

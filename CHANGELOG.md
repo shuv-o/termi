@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
-**Upgrading:** one new database migration (applied when the web image starts). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat`; it sends something at least every 15 seconds.
+**Upgrading:** two new database migrations (applied when the web image starts). Update the web app and the gateway together. Claude Code and Codex are off until you add the runner (README, "Claude Code and Codex"). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat`; it sends something at least every 15 seconds.
 
 ### Added
 
@@ -16,7 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   - Commands that only look (`ls`, `git status`, logs) run by themselves. Ordinary changes run if you approved that exact command in the plan, or allowed changes for the task. Deletes, `sudo`, firewall and database changes, every file it writes and anything Termi doesn't recognise always ask, showing exactly what would run. Termi's server decides this, not the model.
   - A file it replaces is backed up next to it. Stop, signing out, locking the app or turning it off ends the task and the command it is running. Everything it runs is in the audit log.
   - Output is cleaned of your saved passwords and keys, and of anything that looks like a secret, before it reaches the AI provider or the history.
-- **Claude Code and Codex in the side panel.** Choose them instead of the assistant to use your own subscription: the official program starts on your server, in the folder you pick, and you sign in inside it. Termi doesn't read or store that sign-in. When several Termi users work on one server, even through the same Linux login, each has their own sign-in folder and uses their own subscription. (People with the same Linux login, or root, can still open each other's files there; use separate Linux users if that matters.)
+- **Claude Code and Codex in the side panel.** Choose them instead of the assistant to use your own account. They run on the Termi server, in a new optional service (the runner), so nothing is installed on your servers, and one session can work on all the servers you turned on.
+  - They work only through Termi, under the assistant's rules: looking runs by itself; changes wait for your answer on a card below the window; deletes, `sudo`, files and anything unusual always ask; everything is in the audit log. Their own command and file tools are off.
+  - Everyone signs in inside the program with their own account and has their own Linux user and private folder there, with no way to other users, Termi's keys or the private network. Codex takes an OpenAI API key, not a ChatGPT plan, because of OpenAI's terms.
+  - A reload or a lost connection returns to the same session. Signing out, locking the app or ending the session ends its access.
 
 ### Changed
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CliToolId } from './cli-tools';
 import type { StepView } from '@/lib/ai/agent/tools';
 
 /**
@@ -21,8 +22,8 @@ export interface AssistantMessage {
 }
 
 export interface AiStatus {
-    /** Names this person's own Claude Code / Codex sign-in folder on a server. */
-    userId: string;
+    /** Claude Code and Codex, if this deployment runs them. */
+    cliTools: CliToolId[];
     available: boolean;
     source: 'own' | 'deployment' | null;
     provider: 'anthropic' | 'openai' | null;

@@ -20,7 +20,7 @@
 
 import { mintServiceToken } from '../auth/token.js';
 
-export type GrantKind = 'server' | 'local' | 'guest';
+export type GrantKind = 'server' | 'local' | 'guest' | 'cli';
 
 /** What one live connection relies on. */
 export interface Grant {
@@ -31,6 +31,8 @@ export interface Grant {
     serverId?: string;
     /** 'guest' only: the share link the guest came in through. */
     shareId?: string;
+    /** 'cli' only: the Claude Code or Codex session. */
+    runId?: string;
 }
 
 export interface LiveConnection {
@@ -48,7 +50,14 @@ export interface Denial {
 export type AccessAsker = (grants: (Grant & { key: string })[]) => Promise<Denial[] | null>;
 
 export function grantKey(g: Grant): string {
-    return JSON.stringify([g.kind, g.sid, g.userId, g.serverId ?? null, g.shareId ?? null]);
+    return JSON.stringify([
+        g.kind,
+        g.sid,
+        g.userId,
+        g.serverId ?? null,
+        g.shareId ?? null,
+        g.runId ?? null,
+    ]);
 }
 
 /**

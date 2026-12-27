@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Stands in for Claude Code in the runner: does what the test types.
+//   call <tool> <json>   one tool call on the MCP server it was given
+//   list                 the names of the tools it was given
+//   env                  what it can see
+const readline = require('node:readline');
+const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
+const { url, headers } = JSON.parse(arg('--mcp-config')).mcpServers.termi;
+const authorization = headers.Authorization.replace(/\$\{(\w+)\}/, (_, v) => process.env[v]);
+const say = (kind, value) => console.log(`<<${kind} ${JSON.stringify(value)}>>`);
+let id = 0;
+
+async function rpc(method, params) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+            authorization,
+            'content-type': 'application/json',
+            accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
+    });
+    const text = await res.text();
+    if (!res.ok) return { status: res.status, text };
+    if (!res.headers.get('content-type').includes('event-stream')) return JSON.parse(text).result;
+    const messages = text.match(/^data: .*$/gm).map((l) => JSON.parse(l.slice(6)));
+    const last = messages.at(-1);
+    return { ...last.result, error: last.error, progress: messages.length - 1 };
+}
+
+readline.createInterface({ input: process.stdin }).on('line', async (line) => {
+    const [what, tool, ...rest] = line.trim().split(' ');
+    if (what === 'env') return say('env', { env: process.env, argv: process.argv.slice(2) });
+    if (what === 'list') return say('list', (await rpc('tools/list')).tools.map((t) => t.name));
+    if (what !== 'call') return;
+    const args = JSON.parse(rest.join(' ') || '{}');
+    say('result', await rpc('tools/call', { name: tool, arguments: args, _meta: { progressToken: 1 } }));
+});
+console.log('Fake Claude Code is ready');

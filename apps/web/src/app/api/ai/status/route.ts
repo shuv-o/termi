@@ -3,9 +3,10 @@
 import { getCurrentUser } from '@/lib/auth';
 import { successResponse, unauthorizedResponse } from '@/lib/api';
 import { aiStatus } from '@/lib/services/ai.service';
+import { cliTools } from '@/lib/services/ai-cli.service';
 
 export async function GET() {
     const user = await getCurrentUser();
     if (!user) return unauthorizedResponse();
-    return successResponse({ ...(await aiStatus(user.id)), userId: user.id });
+    return successResponse({ ...(await aiStatus(user.id)), cliTools: cliTools() });
 }

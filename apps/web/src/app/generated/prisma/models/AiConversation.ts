@@ -336,6 +336,11 @@ export type AiConversationScalarRelationFilter = {
   isNot?: Prisma.AiConversationWhereInput
 }
 
+export type AiConversationNullableScalarRelationFilter = {
+  is?: Prisma.AiConversationWhereInput | null
+  isNot?: Prisma.AiConversationWhereInput | null
+}
+
 export type AiConversationCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.AiConversationCreateWithoutUserInput, Prisma.AiConversationUncheckedCreateWithoutUserInput> | Prisma.AiConversationCreateWithoutUserInput[] | Prisma.AiConversationUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.AiConversationCreateOrConnectWithoutUserInput | Prisma.AiConversationCreateOrConnectWithoutUserInput[]
@@ -398,10 +403,12 @@ export type AiConversationCreateNestedOneWithoutRunsInput = {
   connect?: Prisma.AiConversationWhereUniqueInput
 }
 
-export type AiConversationUpdateOneRequiredWithoutRunsNestedInput = {
+export type AiConversationUpdateOneWithoutRunsNestedInput = {
   create?: Prisma.XOR<Prisma.AiConversationCreateWithoutRunsInput, Prisma.AiConversationUncheckedCreateWithoutRunsInput>
   connectOrCreate?: Prisma.AiConversationCreateOrConnectWithoutRunsInput
   upsert?: Prisma.AiConversationUpsertWithoutRunsInput
+  disconnect?: Prisma.AiConversationWhereInput | boolean
+  delete?: Prisma.AiConversationWhereInput | boolean
   connect?: Prisma.AiConversationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AiConversationUpdateToOneWithWhereWithoutRunsInput, Prisma.AiConversationUpdateWithoutRunsInput>, Prisma.AiConversationUncheckedUpdateWithoutRunsInput>
 }
