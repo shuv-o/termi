@@ -53,6 +53,8 @@ interface SSHTerminalProps {
      * Termi server. Absent when there is no fallback.
      */
     onDeviceUnreachable?: () => void;
+    /** The shell is open and takes input; called again after each reconnect. */
+    onShellOpen?: () => void;
 }
 
 export default function SSHTerminal({
@@ -74,7 +76,10 @@ export default function SSHTerminal({
     onSearchReady,
     onScreenReaderReady,
     onDeviceUnreachable,
+    onShellOpen,
 }: SSHTerminalProps) {
+    const onShellOpenRef = useRef(onShellOpen);
+    onShellOpenRef.current = onShellOpen;
     const onDeviceUnreachableRef = useRef(onDeviceUnreachable);
     onDeviceUnreachableRef.current = onDeviceUnreachable;
     // Set once the shell has opened: after that, failures are ordinary drops.
@@ -253,6 +258,7 @@ export default function SSHTerminal({
 
                     case 'shell-ready':
                         shellOpenedRef.current = true;
+                        onShellOpenRef.current?.();
                         liveSessionIdRef.current = sessionId;
                         retryCountRef.current = 0;
                         updateStatus('connected');
@@ -560,6 +566,9 @@ export default function SSHTerminal({
         const handleResize = () => {
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
+                // Hidden (a closed side panel): keep the size, or the program in
+                // it would redraw itself two columns wide.
+                if (!terminalRef.current?.clientWidth) return;
                 fit.fit();
                 if (wsRef.current?.readyState === WebSocket.OPEN) {
                     const { cols, rows } = terminal;

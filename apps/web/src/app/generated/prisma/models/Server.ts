@@ -70,6 +70,7 @@ export type ServerMinAggregateOutputType = {
   colorDepth: number | null
   rdpSecurity: string | null
   connectFrom: string | null
+  aiAgent: boolean | null
   isFavorite: boolean | null
   lastUsedAt: Date | null
   useCount: number | null
@@ -105,6 +106,7 @@ export type ServerMaxAggregateOutputType = {
   colorDepth: number | null
   rdpSecurity: string | null
   connectFrom: string | null
+  aiAgent: boolean | null
   isFavorite: boolean | null
   lastUsedAt: Date | null
   useCount: number | null
@@ -143,6 +145,7 @@ export type ServerCountAggregateOutputType = {
   colorDepth: number
   rdpSecurity: number
   connectFrom: number
+  aiAgent: number
   isFavorite: number
   lastUsedAt: number
   useCount: number
@@ -196,6 +199,7 @@ export type ServerMinAggregateInputType = {
   colorDepth?: true
   rdpSecurity?: true
   connectFrom?: true
+  aiAgent?: true
   isFavorite?: true
   lastUsedAt?: true
   useCount?: true
@@ -231,6 +235,7 @@ export type ServerMaxAggregateInputType = {
   colorDepth?: true
   rdpSecurity?: true
   connectFrom?: true
+  aiAgent?: true
   isFavorite?: true
   lastUsedAt?: true
   useCount?: true
@@ -269,6 +274,7 @@ export type ServerCountAggregateInputType = {
   colorDepth?: true
   rdpSecurity?: true
   connectFrom?: true
+  aiAgent?: true
   isFavorite?: true
   lastUsedAt?: true
   useCount?: true
@@ -394,6 +400,7 @@ export type ServerGroupByOutputType = {
   colorDepth: number | null
   rdpSecurity: string | null
   connectFrom: string
+  aiAgent: boolean
   isFavorite: boolean
   lastUsedAt: Date | null
   useCount: number
@@ -455,6 +462,7 @@ export type ServerWhereInput = {
   colorDepth?: Prisma.IntNullableFilter<"Server"> | number | null
   rdpSecurity?: Prisma.StringNullableFilter<"Server"> | string | null
   connectFrom?: Prisma.StringFilter<"Server"> | string
+  aiAgent?: Prisma.BoolFilter<"Server"> | boolean
   isFavorite?: Prisma.BoolFilter<"Server"> | boolean
   lastUsedAt?: Prisma.DateTimeNullableFilter<"Server"> | Date | string | null
   useCount?: Prisma.IntFilter<"Server"> | number
@@ -475,6 +483,7 @@ export type ServerWhereInput = {
   jumpTargets?: Prisma.ServerListRelationFilter
   hardeningRuns?: Prisma.ServerHardeningRunListRelationFilter
   teams?: Prisma.TeamServerListRelationFilter
+  aiRuns?: Prisma.AiAgentRunListRelationFilter
 }
 
 export type ServerOrderByWithRelationInput = {
@@ -508,6 +517,7 @@ export type ServerOrderByWithRelationInput = {
   colorDepth?: Prisma.SortOrderInput | Prisma.SortOrder
   rdpSecurity?: Prisma.SortOrderInput | Prisma.SortOrder
   connectFrom?: Prisma.SortOrder
+  aiAgent?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   useCount?: Prisma.SortOrder
@@ -528,6 +538,7 @@ export type ServerOrderByWithRelationInput = {
   jumpTargets?: Prisma.ServerOrderByRelationAggregateInput
   hardeningRuns?: Prisma.ServerHardeningRunOrderByRelationAggregateInput
   teams?: Prisma.TeamServerOrderByRelationAggregateInput
+  aiRuns?: Prisma.AiAgentRunOrderByRelationAggregateInput
 }
 
 export type ServerWhereUniqueInput = Prisma.AtLeast<{
@@ -564,6 +575,7 @@ export type ServerWhereUniqueInput = Prisma.AtLeast<{
   colorDepth?: Prisma.IntNullableFilter<"Server"> | number | null
   rdpSecurity?: Prisma.StringNullableFilter<"Server"> | string | null
   connectFrom?: Prisma.StringFilter<"Server"> | string
+  aiAgent?: Prisma.BoolFilter<"Server"> | boolean
   isFavorite?: Prisma.BoolFilter<"Server"> | boolean
   lastUsedAt?: Prisma.DateTimeNullableFilter<"Server"> | Date | string | null
   useCount?: Prisma.IntFilter<"Server"> | number
@@ -584,6 +596,7 @@ export type ServerWhereUniqueInput = Prisma.AtLeast<{
   jumpTargets?: Prisma.ServerListRelationFilter
   hardeningRuns?: Prisma.ServerHardeningRunListRelationFilter
   teams?: Prisma.TeamServerListRelationFilter
+  aiRuns?: Prisma.AiAgentRunListRelationFilter
 }, "id">
 
 export type ServerOrderByWithAggregationInput = {
@@ -617,6 +630,7 @@ export type ServerOrderByWithAggregationInput = {
   colorDepth?: Prisma.SortOrderInput | Prisma.SortOrder
   rdpSecurity?: Prisma.SortOrderInput | Prisma.SortOrder
   connectFrom?: Prisma.SortOrder
+  aiAgent?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   useCount?: Prisma.SortOrder
@@ -663,6 +677,7 @@ export type ServerScalarWhereWithAggregatesInput = {
   colorDepth?: Prisma.IntNullableWithAggregatesFilter<"Server"> | number | null
   rdpSecurity?: Prisma.StringNullableWithAggregatesFilter<"Server"> | string | null
   connectFrom?: Prisma.StringWithAggregatesFilter<"Server"> | string
+  aiAgent?: Prisma.BoolWithAggregatesFilter<"Server"> | boolean
   isFavorite?: Prisma.BoolWithAggregatesFilter<"Server"> | boolean
   lastUsedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Server"> | Date | string | null
   useCount?: Prisma.IntWithAggregatesFilter<"Server"> | number
@@ -697,6 +712,7 @@ export type ServerCreateInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -717,6 +733,7 @@ export type ServerCreateInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateInput = {
@@ -750,6 +767,7 @@ export type ServerUncheckedCreateInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -766,6 +784,7 @@ export type ServerUncheckedCreateInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerUpdateInput = {
@@ -795,6 +814,7 @@ export type ServerUpdateInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -815,6 +835,7 @@ export type ServerUpdateInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateInput = {
@@ -848,6 +869,7 @@ export type ServerUncheckedUpdateInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -864,6 +886,7 @@ export type ServerUncheckedUpdateInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateManyInput = {
@@ -897,6 +920,7 @@ export type ServerCreateManyInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -931,6 +955,7 @@ export type ServerUpdateManyMutationInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -969,6 +994,7 @@ export type ServerUncheckedUpdateManyInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1030,6 +1056,7 @@ export type ServerCountOrderByAggregateInput = {
   colorDepth?: Prisma.SortOrder
   rdpSecurity?: Prisma.SortOrder
   connectFrom?: Prisma.SortOrder
+  aiAgent?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
@@ -1073,6 +1100,7 @@ export type ServerMaxOrderByAggregateInput = {
   colorDepth?: Prisma.SortOrder
   rdpSecurity?: Prisma.SortOrder
   connectFrom?: Prisma.SortOrder
+  aiAgent?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
@@ -1108,6 +1136,7 @@ export type ServerMinOrderByAggregateInput = {
   colorDepth?: Prisma.SortOrder
   rdpSecurity?: Prisma.SortOrder
   connectFrom?: Prisma.SortOrder
+  aiAgent?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
@@ -1478,6 +1507,20 @@ export type ServerUncheckedUpdateManyWithoutSecurityKeyNestedInput = {
   deleteMany?: Prisma.ServerScalarWhereInput | Prisma.ServerScalarWhereInput[]
 }
 
+export type ServerCreateNestedOneWithoutAiRunsInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutAiRunsInput, Prisma.ServerUncheckedCreateWithoutAiRunsInput>
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutAiRunsInput
+  connect?: Prisma.ServerWhereUniqueInput
+}
+
+export type ServerUpdateOneRequiredWithoutAiRunsNestedInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutAiRunsInput, Prisma.ServerUncheckedCreateWithoutAiRunsInput>
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutAiRunsInput
+  upsert?: Prisma.ServerUpsertWithoutAiRunsInput
+  connect?: Prisma.ServerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServerUpdateToOneWithWhereWithoutAiRunsInput, Prisma.ServerUpdateWithoutAiRunsInput>, Prisma.ServerUncheckedUpdateWithoutAiRunsInput>
+}
+
 export type ServerCreateWithoutUserInput = {
   id?: string
   name: string
@@ -1505,6 +1548,7 @@ export type ServerCreateWithoutUserInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1524,6 +1568,7 @@ export type ServerCreateWithoutUserInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutUserInput = {
@@ -1556,6 +1601,7 @@ export type ServerUncheckedCreateWithoutUserInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1572,6 +1618,7 @@ export type ServerUncheckedCreateWithoutUserInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutUserInput = {
@@ -1634,6 +1681,7 @@ export type ServerScalarWhereInput = {
   colorDepth?: Prisma.IntNullableFilter<"Server"> | number | null
   rdpSecurity?: Prisma.StringNullableFilter<"Server"> | string | null
   connectFrom?: Prisma.StringFilter<"Server"> | string
+  aiAgent?: Prisma.BoolFilter<"Server"> | boolean
   isFavorite?: Prisma.BoolFilter<"Server"> | boolean
   lastUsedAt?: Prisma.DateTimeNullableFilter<"Server"> | Date | string | null
   useCount?: Prisma.IntFilter<"Server"> | number
@@ -1668,6 +1716,7 @@ export type ServerCreateWithoutGroupInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1687,6 +1736,7 @@ export type ServerCreateWithoutGroupInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutGroupInput = {
@@ -1719,6 +1769,7 @@ export type ServerUncheckedCreateWithoutGroupInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1735,6 +1786,7 @@ export type ServerUncheckedCreateWithoutGroupInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutGroupInput = {
@@ -1790,6 +1842,7 @@ export type ServerCreateWithoutJumpTargetsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1809,6 +1862,7 @@ export type ServerCreateWithoutJumpTargetsInput = {
   jumpServer?: Prisma.ServerCreateNestedOneWithoutJumpTargetsInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutJumpTargetsInput = {
@@ -1842,6 +1896,7 @@ export type ServerUncheckedCreateWithoutJumpTargetsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1857,6 +1912,7 @@ export type ServerUncheckedCreateWithoutJumpTargetsInput = {
   shares?: Prisma.ServerShareUncheckedCreateNestedManyWithoutServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutJumpTargetsInput = {
@@ -1891,6 +1947,7 @@ export type ServerCreateWithoutJumpServerInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1910,6 +1967,7 @@ export type ServerCreateWithoutJumpServerInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutJumpServerInput = {
@@ -1942,6 +2000,7 @@ export type ServerUncheckedCreateWithoutJumpServerInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -1958,6 +2017,7 @@ export type ServerUncheckedCreateWithoutJumpServerInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutJumpServerInput = {
@@ -2008,6 +2068,7 @@ export type ServerUpdateWithoutJumpTargetsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2027,6 +2088,7 @@ export type ServerUpdateWithoutJumpTargetsInput = {
   jumpServer?: Prisma.ServerUpdateOneWithoutJumpTargetsNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutJumpTargetsInput = {
@@ -2060,6 +2122,7 @@ export type ServerUncheckedUpdateWithoutJumpTargetsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2075,6 +2138,7 @@ export type ServerUncheckedUpdateWithoutJumpTargetsInput = {
   shares?: Prisma.ServerShareUncheckedUpdateManyWithoutServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUpsertWithWhereUniqueWithoutJumpServerInput = {
@@ -2120,6 +2184,7 @@ export type ServerCreateWithoutConnectionsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2139,6 +2204,7 @@ export type ServerCreateWithoutConnectionsInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutConnectionsInput = {
@@ -2172,6 +2238,7 @@ export type ServerUncheckedCreateWithoutConnectionsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2187,6 +2254,7 @@ export type ServerUncheckedCreateWithoutConnectionsInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutConnectionsInput = {
@@ -2232,6 +2300,7 @@ export type ServerUpdateWithoutConnectionsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2251,6 +2320,7 @@ export type ServerUpdateWithoutConnectionsInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutConnectionsInput = {
@@ -2284,6 +2354,7 @@ export type ServerUncheckedUpdateWithoutConnectionsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2299,6 +2370,7 @@ export type ServerUncheckedUpdateWithoutConnectionsInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutMonitorConfigInput = {
@@ -2328,6 +2400,7 @@ export type ServerCreateWithoutMonitorConfigInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2347,6 +2420,7 @@ export type ServerCreateWithoutMonitorConfigInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutMonitorConfigInput = {
@@ -2380,6 +2454,7 @@ export type ServerUncheckedCreateWithoutMonitorConfigInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2395,6 +2470,7 @@ export type ServerUncheckedCreateWithoutMonitorConfigInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutMonitorConfigInput = {
@@ -2440,6 +2516,7 @@ export type ServerUpdateWithoutMonitorConfigInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2459,6 +2536,7 @@ export type ServerUpdateWithoutMonitorConfigInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutMonitorConfigInput = {
@@ -2492,6 +2570,7 @@ export type ServerUncheckedUpdateWithoutMonitorConfigInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2507,6 +2586,7 @@ export type ServerUncheckedUpdateWithoutMonitorConfigInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutHealthRecordsInput = {
@@ -2536,6 +2616,7 @@ export type ServerCreateWithoutHealthRecordsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2555,6 +2636,7 @@ export type ServerCreateWithoutHealthRecordsInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutHealthRecordsInput = {
@@ -2588,6 +2670,7 @@ export type ServerUncheckedCreateWithoutHealthRecordsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2603,6 +2686,7 @@ export type ServerUncheckedCreateWithoutHealthRecordsInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutHealthRecordsInput = {
@@ -2648,6 +2732,7 @@ export type ServerUpdateWithoutHealthRecordsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2667,6 +2752,7 @@ export type ServerUpdateWithoutHealthRecordsInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutHealthRecordsInput = {
@@ -2700,6 +2786,7 @@ export type ServerUncheckedUpdateWithoutHealthRecordsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2715,6 +2802,7 @@ export type ServerUncheckedUpdateWithoutHealthRecordsInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutBenchmarkRunsInput = {
@@ -2744,6 +2832,7 @@ export type ServerCreateWithoutBenchmarkRunsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2763,6 +2852,7 @@ export type ServerCreateWithoutBenchmarkRunsInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutBenchmarkRunsInput = {
@@ -2796,6 +2886,7 @@ export type ServerUncheckedCreateWithoutBenchmarkRunsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2811,6 +2902,7 @@ export type ServerUncheckedCreateWithoutBenchmarkRunsInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutBenchmarkRunsInput = {
@@ -2856,6 +2948,7 @@ export type ServerUpdateWithoutBenchmarkRunsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2875,6 +2968,7 @@ export type ServerUpdateWithoutBenchmarkRunsInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutBenchmarkRunsInput = {
@@ -2908,6 +3002,7 @@ export type ServerUncheckedUpdateWithoutBenchmarkRunsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2923,6 +3018,7 @@ export type ServerUncheckedUpdateWithoutBenchmarkRunsInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutRecordingsInput = {
@@ -2952,6 +3048,7 @@ export type ServerCreateWithoutRecordingsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -2971,6 +3068,7 @@ export type ServerCreateWithoutRecordingsInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutRecordingsInput = {
@@ -3004,6 +3102,7 @@ export type ServerUncheckedCreateWithoutRecordingsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3019,6 +3118,7 @@ export type ServerUncheckedCreateWithoutRecordingsInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutRecordingsInput = {
@@ -3064,6 +3164,7 @@ export type ServerUpdateWithoutRecordingsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3083,6 +3184,7 @@ export type ServerUpdateWithoutRecordingsInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutRecordingsInput = {
@@ -3116,6 +3218,7 @@ export type ServerUncheckedUpdateWithoutRecordingsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3131,6 +3234,7 @@ export type ServerUncheckedUpdateWithoutRecordingsInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutTunnelSessionsInput = {
@@ -3160,6 +3264,7 @@ export type ServerCreateWithoutTunnelSessionsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3179,6 +3284,7 @@ export type ServerCreateWithoutTunnelSessionsInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutTunnelSessionsInput = {
@@ -3212,6 +3318,7 @@ export type ServerUncheckedCreateWithoutTunnelSessionsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3227,6 +3334,7 @@ export type ServerUncheckedCreateWithoutTunnelSessionsInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutTunnelSessionsInput = {
@@ -3272,6 +3380,7 @@ export type ServerUpdateWithoutTunnelSessionsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3291,6 +3400,7 @@ export type ServerUpdateWithoutTunnelSessionsInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutTunnelSessionsInput = {
@@ -3324,6 +3434,7 @@ export type ServerUncheckedUpdateWithoutTunnelSessionsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3339,6 +3450,7 @@ export type ServerUncheckedUpdateWithoutTunnelSessionsInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutInvitationsInput = {
@@ -3368,6 +3480,7 @@ export type ServerCreateWithoutInvitationsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3387,6 +3500,7 @@ export type ServerCreateWithoutInvitationsInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutInvitationsInput = {
@@ -3420,6 +3534,7 @@ export type ServerUncheckedCreateWithoutInvitationsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3435,6 +3550,7 @@ export type ServerUncheckedCreateWithoutInvitationsInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutInvitationsInput = {
@@ -3480,6 +3596,7 @@ export type ServerUpdateWithoutInvitationsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3499,6 +3616,7 @@ export type ServerUpdateWithoutInvitationsInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutInvitationsInput = {
@@ -3532,6 +3650,7 @@ export type ServerUncheckedUpdateWithoutInvitationsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3547,6 +3666,7 @@ export type ServerUncheckedUpdateWithoutInvitationsInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutSharesInput = {
@@ -3576,6 +3696,7 @@ export type ServerCreateWithoutSharesInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3595,6 +3716,7 @@ export type ServerCreateWithoutSharesInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutSharesInput = {
@@ -3628,6 +3750,7 @@ export type ServerUncheckedCreateWithoutSharesInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3643,6 +3766,7 @@ export type ServerUncheckedCreateWithoutSharesInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutSharesInput = {
@@ -3688,6 +3812,7 @@ export type ServerUpdateWithoutSharesInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3707,6 +3832,7 @@ export type ServerUpdateWithoutSharesInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutSharesInput = {
@@ -3740,6 +3866,7 @@ export type ServerUncheckedUpdateWithoutSharesInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3755,6 +3882,7 @@ export type ServerUncheckedUpdateWithoutSharesInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutHardeningRunsInput = {
@@ -3784,6 +3912,7 @@ export type ServerCreateWithoutHardeningRunsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3803,6 +3932,7 @@ export type ServerCreateWithoutHardeningRunsInput = {
   jumpServer?: Prisma.ServerCreateNestedOneWithoutJumpTargetsInput
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutHardeningRunsInput = {
@@ -3836,6 +3966,7 @@ export type ServerUncheckedCreateWithoutHardeningRunsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -3851,6 +3982,7 @@ export type ServerUncheckedCreateWithoutHardeningRunsInput = {
   shares?: Prisma.ServerShareUncheckedCreateNestedManyWithoutServerInput
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutHardeningRunsInput = {
@@ -3896,6 +4028,7 @@ export type ServerUpdateWithoutHardeningRunsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3915,6 +4048,7 @@ export type ServerUpdateWithoutHardeningRunsInput = {
   jumpServer?: Prisma.ServerUpdateOneWithoutJumpTargetsNestedInput
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutHardeningRunsInput = {
@@ -3948,6 +4082,7 @@ export type ServerUncheckedUpdateWithoutHardeningRunsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3963,6 +4098,7 @@ export type ServerUncheckedUpdateWithoutHardeningRunsInput = {
   shares?: Prisma.ServerShareUncheckedUpdateManyWithoutServerNestedInput
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutTeamsInput = {
@@ -3992,6 +4128,7 @@ export type ServerCreateWithoutTeamsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4011,6 +4148,7 @@ export type ServerCreateWithoutTeamsInput = {
   jumpServer?: Prisma.ServerCreateNestedOneWithoutJumpTargetsInput
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutTeamsInput = {
@@ -4044,6 +4182,7 @@ export type ServerUncheckedCreateWithoutTeamsInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4059,6 +4198,7 @@ export type ServerUncheckedCreateWithoutTeamsInput = {
   shares?: Prisma.ServerShareUncheckedCreateNestedManyWithoutServerInput
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutTeamsInput = {
@@ -4104,6 +4244,7 @@ export type ServerUpdateWithoutTeamsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4123,6 +4264,7 @@ export type ServerUpdateWithoutTeamsInput = {
   jumpServer?: Prisma.ServerUpdateOneWithoutJumpTargetsNestedInput
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutTeamsInput = {
@@ -4156,6 +4298,7 @@ export type ServerUncheckedUpdateWithoutTeamsInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4171,6 +4314,7 @@ export type ServerUncheckedUpdateWithoutTeamsInput = {
   shares?: Prisma.ServerShareUncheckedUpdateManyWithoutServerNestedInput
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutSecurityKeyInput = {
@@ -4200,6 +4344,7 @@ export type ServerCreateWithoutSecurityKeyInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4219,6 +4364,7 @@ export type ServerCreateWithoutSecurityKeyInput = {
   jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutSecurityKeyInput = {
@@ -4251,6 +4397,7 @@ export type ServerUncheckedCreateWithoutSecurityKeyInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4267,6 +4414,7 @@ export type ServerUncheckedCreateWithoutSecurityKeyInput = {
   jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
   teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+  aiRuns?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutSecurityKeyInput = {
@@ -4293,6 +4441,222 @@ export type ServerUpdateWithWhereUniqueWithoutSecurityKeyInput = {
 export type ServerUpdateManyWithWhereWithoutSecurityKeyInput = {
   where: Prisma.ServerScalarWhereInput
   data: Prisma.XOR<Prisma.ServerUpdateManyMutationInput, Prisma.ServerUncheckedUpdateManyWithoutSecurityKeyInput>
+}
+
+export type ServerCreateWithoutAiRunsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  tags?: Prisma.ServerCreatetagsInput | string[]
+  color?: string | null
+  icon?: string | null
+  host: string
+  port: number
+  protocol: $Enums.Protocol
+  username: string
+  password?: string | null
+  privateKey?: string | null
+  passphrase?: string | null
+  certificate?: string | null
+  agentForwarding?: string
+  agentKeychainIds?: Prisma.ServerCreateagentKeychainIdsInput | string[]
+  hostKeyFingerprint?: string | null
+  hostKeyType?: string | null
+  hostKeyTrustedAt?: Date | string | null
+  notes?: string | null
+  sshOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  displayWidth?: number | null
+  displayHeight?: number | null
+  colorDepth?: number | null
+  rdpSecurity?: string | null
+  connectFrom?: string
+  aiAgent?: boolean
+  isFavorite?: boolean
+  lastUsedAt?: Date | string | null
+  useCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  securityKey?: Prisma.SshSecurityKeyCreateNestedOneWithoutServersInput
+  user: Prisma.UserCreateNestedOneWithoutServersInput
+  group?: Prisma.ServerGroupCreateNestedOneWithoutServersInput
+  connections?: Prisma.ConnectionCreateNestedManyWithoutServerInput
+  monitorConfig?: Prisma.ServerMonitorConfigCreateNestedOneWithoutServerInput
+  healthRecords?: Prisma.ServerHealthRecordCreateNestedManyWithoutServerInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutServerInput
+  recordings?: Prisma.RecordingCreateNestedManyWithoutServerInput
+  tunnelSessions?: Prisma.TunnelSessionCreateNestedManyWithoutServerInput
+  invitations?: Prisma.ServerInvitationCreateNestedManyWithoutServerInput
+  shares?: Prisma.ServerShareCreateNestedManyWithoutServerInput
+  jumpServer?: Prisma.ServerCreateNestedOneWithoutJumpTargetsInput
+  jumpTargets?: Prisma.ServerCreateNestedManyWithoutJumpServerInput
+  hardeningRuns?: Prisma.ServerHardeningRunCreateNestedManyWithoutServerInput
+  teams?: Prisma.TeamServerCreateNestedManyWithoutServerInput
+}
+
+export type ServerUncheckedCreateWithoutAiRunsInput = {
+  id?: string
+  userId: string
+  groupId?: string | null
+  name: string
+  description?: string | null
+  tags?: Prisma.ServerCreatetagsInput | string[]
+  color?: string | null
+  icon?: string | null
+  host: string
+  port: number
+  protocol: $Enums.Protocol
+  username: string
+  password?: string | null
+  privateKey?: string | null
+  passphrase?: string | null
+  certificate?: string | null
+  agentForwarding?: string
+  agentKeychainIds?: Prisma.ServerCreateagentKeychainIdsInput | string[]
+  securityKeyId?: string | null
+  jumpServerId?: string | null
+  hostKeyFingerprint?: string | null
+  hostKeyType?: string | null
+  hostKeyTrustedAt?: Date | string | null
+  notes?: string | null
+  sshOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  displayWidth?: number | null
+  displayHeight?: number | null
+  colorDepth?: number | null
+  rdpSecurity?: string | null
+  connectFrom?: string
+  aiAgent?: boolean
+  isFavorite?: boolean
+  lastUsedAt?: Date | string | null
+  useCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  connections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutServerInput
+  monitorConfig?: Prisma.ServerMonitorConfigUncheckedCreateNestedOneWithoutServerInput
+  healthRecords?: Prisma.ServerHealthRecordUncheckedCreateNestedManyWithoutServerInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutServerInput
+  recordings?: Prisma.RecordingUncheckedCreateNestedManyWithoutServerInput
+  tunnelSessions?: Prisma.TunnelSessionUncheckedCreateNestedManyWithoutServerInput
+  invitations?: Prisma.ServerInvitationUncheckedCreateNestedManyWithoutServerInput
+  shares?: Prisma.ServerShareUncheckedCreateNestedManyWithoutServerInput
+  jumpTargets?: Prisma.ServerUncheckedCreateNestedManyWithoutJumpServerInput
+  hardeningRuns?: Prisma.ServerHardeningRunUncheckedCreateNestedManyWithoutServerInput
+  teams?: Prisma.TeamServerUncheckedCreateNestedManyWithoutServerInput
+}
+
+export type ServerCreateOrConnectWithoutAiRunsInput = {
+  where: Prisma.ServerWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServerCreateWithoutAiRunsInput, Prisma.ServerUncheckedCreateWithoutAiRunsInput>
+}
+
+export type ServerUpsertWithoutAiRunsInput = {
+  update: Prisma.XOR<Prisma.ServerUpdateWithoutAiRunsInput, Prisma.ServerUncheckedUpdateWithoutAiRunsInput>
+  create: Prisma.XOR<Prisma.ServerCreateWithoutAiRunsInput, Prisma.ServerUncheckedCreateWithoutAiRunsInput>
+  where?: Prisma.ServerWhereInput
+}
+
+export type ServerUpdateToOneWithWhereWithoutAiRunsInput = {
+  where?: Prisma.ServerWhereInput
+  data: Prisma.XOR<Prisma.ServerUpdateWithoutAiRunsInput, Prisma.ServerUncheckedUpdateWithoutAiRunsInput>
+}
+
+export type ServerUpdateWithoutAiRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.ServerUpdatetagsInput | string[]
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  host?: Prisma.StringFieldUpdateOperationsInput | string
+  port?: Prisma.IntFieldUpdateOperationsInput | number
+  protocol?: Prisma.EnumProtocolFieldUpdateOperationsInput | $Enums.Protocol
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passphrase?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentForwarding?: Prisma.StringFieldUpdateOperationsInput | string
+  agentKeychainIds?: Prisma.ServerUpdateagentKeychainIdsInput | string[]
+  hostKeyFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hostKeyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hostKeyTrustedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sshOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  displayWidth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  displayHeight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  securityKey?: Prisma.SshSecurityKeyUpdateOneWithoutServersNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutServersNestedInput
+  group?: Prisma.ServerGroupUpdateOneWithoutServersNestedInput
+  connections?: Prisma.ConnectionUpdateManyWithoutServerNestedInput
+  monitorConfig?: Prisma.ServerMonitorConfigUpdateOneWithoutServerNestedInput
+  healthRecords?: Prisma.ServerHealthRecordUpdateManyWithoutServerNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutServerNestedInput
+  recordings?: Prisma.RecordingUpdateManyWithoutServerNestedInput
+  tunnelSessions?: Prisma.TunnelSessionUpdateManyWithoutServerNestedInput
+  invitations?: Prisma.ServerInvitationUpdateManyWithoutServerNestedInput
+  shares?: Prisma.ServerShareUpdateManyWithoutServerNestedInput
+  jumpServer?: Prisma.ServerUpdateOneWithoutJumpTargetsNestedInput
+  jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
+  hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
+  teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+}
+
+export type ServerUncheckedUpdateWithoutAiRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.ServerUpdatetagsInput | string[]
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  host?: Prisma.StringFieldUpdateOperationsInput | string
+  port?: Prisma.IntFieldUpdateOperationsInput | number
+  protocol?: Prisma.EnumProtocolFieldUpdateOperationsInput | $Enums.Protocol
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passphrase?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentForwarding?: Prisma.StringFieldUpdateOperationsInput | string
+  agentKeychainIds?: Prisma.ServerUpdateagentKeychainIdsInput | string[]
+  securityKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jumpServerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hostKeyFingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hostKeyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hostKeyTrustedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sshOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  displayWidth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  displayHeight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  connections?: Prisma.ConnectionUncheckedUpdateManyWithoutServerNestedInput
+  monitorConfig?: Prisma.ServerMonitorConfigUncheckedUpdateOneWithoutServerNestedInput
+  healthRecords?: Prisma.ServerHealthRecordUncheckedUpdateManyWithoutServerNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutServerNestedInput
+  recordings?: Prisma.RecordingUncheckedUpdateManyWithoutServerNestedInput
+  tunnelSessions?: Prisma.TunnelSessionUncheckedUpdateManyWithoutServerNestedInput
+  invitations?: Prisma.ServerInvitationUncheckedUpdateManyWithoutServerNestedInput
+  shares?: Prisma.ServerShareUncheckedUpdateManyWithoutServerNestedInput
+  jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
+  hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
+  teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateManyUserInput = {
@@ -4325,6 +4689,7 @@ export type ServerCreateManyUserInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4359,6 +4724,7 @@ export type ServerUpdateWithoutUserInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4378,6 +4744,7 @@ export type ServerUpdateWithoutUserInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutUserInput = {
@@ -4410,6 +4777,7 @@ export type ServerUncheckedUpdateWithoutUserInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4426,6 +4794,7 @@ export type ServerUncheckedUpdateWithoutUserInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateManyWithoutUserInput = {
@@ -4458,6 +4827,7 @@ export type ServerUncheckedUpdateManyWithoutUserInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4495,6 +4865,7 @@ export type ServerCreateManyGroupInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4529,6 +4900,7 @@ export type ServerUpdateWithoutGroupInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4548,6 +4920,7 @@ export type ServerUpdateWithoutGroupInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutGroupInput = {
@@ -4580,6 +4953,7 @@ export type ServerUncheckedUpdateWithoutGroupInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4596,6 +4970,7 @@ export type ServerUncheckedUpdateWithoutGroupInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateManyWithoutGroupInput = {
@@ -4628,6 +5003,7 @@ export type ServerUncheckedUpdateManyWithoutGroupInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4665,6 +5041,7 @@ export type ServerCreateManyJumpServerInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4699,6 +5076,7 @@ export type ServerUpdateWithoutJumpServerInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4718,6 +5096,7 @@ export type ServerUpdateWithoutJumpServerInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutJumpServerInput = {
@@ -4750,6 +5129,7 @@ export type ServerUncheckedUpdateWithoutJumpServerInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4766,6 +5146,7 @@ export type ServerUncheckedUpdateWithoutJumpServerInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateManyWithoutJumpServerInput = {
@@ -4798,6 +5179,7 @@ export type ServerUncheckedUpdateManyWithoutJumpServerInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4835,6 +5217,7 @@ export type ServerCreateManySecurityKeyInput = {
   colorDepth?: number | null
   rdpSecurity?: string | null
   connectFrom?: string
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: Date | string | null
   useCount?: number
@@ -4869,6 +5252,7 @@ export type ServerUpdateWithoutSecurityKeyInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4888,6 +5272,7 @@ export type ServerUpdateWithoutSecurityKeyInput = {
   jumpTargets?: Prisma.ServerUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutSecurityKeyInput = {
@@ -4920,6 +5305,7 @@ export type ServerUncheckedUpdateWithoutSecurityKeyInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4936,6 +5322,7 @@ export type ServerUncheckedUpdateWithoutSecurityKeyInput = {
   jumpTargets?: Prisma.ServerUncheckedUpdateManyWithoutJumpServerNestedInput
   hardeningRuns?: Prisma.ServerHardeningRunUncheckedUpdateManyWithoutServerNestedInput
   teams?: Prisma.TeamServerUncheckedUpdateManyWithoutServerNestedInput
+  aiRuns?: Prisma.AiAgentRunUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateManyWithoutSecurityKeyInput = {
@@ -4968,6 +5355,7 @@ export type ServerUncheckedUpdateManyWithoutSecurityKeyInput = {
   colorDepth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rdpSecurity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  aiAgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4991,6 +5379,7 @@ export type ServerCountOutputType = {
   jumpTargets: number
   hardeningRuns: number
   teams: number
+  aiRuns: number
 }
 
 export type ServerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5004,6 +5393,7 @@ export type ServerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   jumpTargets?: boolean | ServerCountOutputTypeCountJumpTargetsArgs
   hardeningRuns?: boolean | ServerCountOutputTypeCountHardeningRunsArgs
   teams?: boolean | ServerCountOutputTypeCountTeamsArgs
+  aiRuns?: boolean | ServerCountOutputTypeCountAiRunsArgs
 }
 
 /**
@@ -5086,6 +5476,13 @@ export type ServerCountOutputTypeCountTeamsArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.TeamServerWhereInput
 }
 
+/**
+ * ServerCountOutputType without action
+ */
+export type ServerCountOutputTypeCountAiRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiAgentRunWhereInput
+}
+
 
 export type ServerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5118,6 +5515,7 @@ export type ServerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   colorDepth?: boolean
   rdpSecurity?: boolean
   connectFrom?: boolean
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: boolean
   useCount?: boolean
@@ -5138,6 +5536,7 @@ export type ServerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   jumpTargets?: boolean | Prisma.Server$jumpTargetsArgs<ExtArgs>
   hardeningRuns?: boolean | Prisma.Server$hardeningRunsArgs<ExtArgs>
   teams?: boolean | Prisma.Server$teamsArgs<ExtArgs>
+  aiRuns?: boolean | Prisma.Server$aiRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ServerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["server"]>
 
@@ -5172,6 +5571,7 @@ export type ServerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   colorDepth?: boolean
   rdpSecurity?: boolean
   connectFrom?: boolean
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: boolean
   useCount?: boolean
@@ -5214,6 +5614,7 @@ export type ServerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   colorDepth?: boolean
   rdpSecurity?: boolean
   connectFrom?: boolean
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: boolean
   useCount?: boolean
@@ -5256,6 +5657,7 @@ export type ServerSelectScalar = {
   colorDepth?: boolean
   rdpSecurity?: boolean
   connectFrom?: boolean
+  aiAgent?: boolean
   isFavorite?: boolean
   lastUsedAt?: boolean
   useCount?: boolean
@@ -5263,7 +5665,7 @@ export type ServerSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ServerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "groupId" | "name" | "description" | "tags" | "color" | "icon" | "host" | "port" | "protocol" | "username" | "password" | "privateKey" | "passphrase" | "certificate" | "agentForwarding" | "agentKeychainIds" | "securityKeyId" | "jumpServerId" | "hostKeyFingerprint" | "hostKeyType" | "hostKeyTrustedAt" | "notes" | "sshOptions" | "displayWidth" | "displayHeight" | "colorDepth" | "rdpSecurity" | "connectFrom" | "isFavorite" | "lastUsedAt" | "useCount" | "createdAt" | "updatedAt", ExtArgs["result"]["server"]>
+export type ServerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "groupId" | "name" | "description" | "tags" | "color" | "icon" | "host" | "port" | "protocol" | "username" | "password" | "privateKey" | "passphrase" | "certificate" | "agentForwarding" | "agentKeychainIds" | "securityKeyId" | "jumpServerId" | "hostKeyFingerprint" | "hostKeyType" | "hostKeyTrustedAt" | "notes" | "sshOptions" | "displayWidth" | "displayHeight" | "colorDepth" | "rdpSecurity" | "connectFrom" | "aiAgent" | "isFavorite" | "lastUsedAt" | "useCount" | "createdAt" | "updatedAt", ExtArgs["result"]["server"]>
 export type ServerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   securityKey?: boolean | Prisma.Server$securityKeyArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -5280,6 +5682,7 @@ export type ServerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   jumpTargets?: boolean | Prisma.Server$jumpTargetsArgs<ExtArgs>
   hardeningRuns?: boolean | Prisma.Server$hardeningRunsArgs<ExtArgs>
   teams?: boolean | Prisma.Server$teamsArgs<ExtArgs>
+  aiRuns?: boolean | Prisma.Server$aiRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ServerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5313,6 +5716,7 @@ export type $ServerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     jumpTargets: Prisma.$ServerPayload<ExtArgs>[]
     hardeningRuns: Prisma.$ServerHardeningRunPayload<ExtArgs>[]
     teams: Prisma.$TeamServerPayload<ExtArgs>[]
+    aiRuns: Prisma.$AiAgentRunPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5350,6 +5754,11 @@ export type $ServerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      * (this computer, falling back to the gateway). Owner's servers only.
      */
     connectFrom: string
+    /**
+     * The owner lets the AI agent run commands here (asking first, see
+     * lib/ai/agent). Off until they turn it on.
+     */
+    aiAgent: boolean
     isFavorite: boolean
     lastUsedAt: Date | null
     useCount: number
@@ -5764,6 +6173,7 @@ export interface Prisma__ServerClient<T, Null = never, ExtArgs extends runtime.T
   jumpTargets<T extends Prisma.Server$jumpTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$jumpTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hardeningRuns<T extends Prisma.Server$hardeningRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$hardeningRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServerHardeningRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teams<T extends Prisma.Server$teamsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$teamsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamServerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiRuns<T extends Prisma.Server$aiRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$aiRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5823,6 +6233,7 @@ export interface ServerFieldRefs {
   readonly colorDepth: Prisma.FieldRef<"Server", 'Int'>
   readonly rdpSecurity: Prisma.FieldRef<"Server", 'String'>
   readonly connectFrom: Prisma.FieldRef<"Server", 'String'>
+  readonly aiAgent: Prisma.FieldRef<"Server", 'Boolean'>
   readonly isFavorite: Prisma.FieldRef<"Server", 'Boolean'>
   readonly lastUsedAt: Prisma.FieldRef<"Server", 'DateTime'>
   readonly useCount: Prisma.FieldRef<"Server", 'Int'>
@@ -6542,6 +6953,30 @@ export type Server$teamsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.TeamServerScalarFieldEnum | Prisma.TeamServerScalarFieldEnum[]
+}
+
+/**
+ * Server.aiRuns
+ */
+export type Server$aiRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiAgentRun
+   */
+  select?: Prisma.AiAgentRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiAgentRun
+   */
+  omit?: Prisma.AiAgentRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiAgentRunInclude<ExtArgs> | null
+  where?: Prisma.AiAgentRunWhereInput
+  orderBy?: Prisma.AiAgentRunOrderByWithRelationInput | Prisma.AiAgentRunOrderByWithRelationInput[]
+  cursor?: Prisma.AiAgentRunWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiAgentRunScalarFieldEnum | Prisma.AiAgentRunScalarFieldEnum[]
 }
 
 /**

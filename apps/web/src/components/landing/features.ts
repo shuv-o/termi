@@ -166,8 +166,23 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         features: [
             {
                 name: 'Ask AI in any terminal',
-                body: 'Explain what is on screen, find out why a command failed, or describe what you want and get the command for it. A suggested command is pasted into the terminal, never run.',
+                body: 'Explain what is on screen, find out why a command failed, or describe what you want and get the command for it. A suggested command is pasted into the terminal, not run.',
                 keywords: 'ai assistant chatgpt claude llm explain error command',
+            },
+            {
+                name: 'An agent that does the work',
+                body: 'Turn it on for a server and say what you want: deploy this folder, fix this error, free up disk space. It looks around, shows you a plan, does the work and checks the result.',
+                details: [
+                    'Asks before it changes anything, with the exact command',
+                    'Deletes, sudo and file changes always ask',
+                    'Stop it any time; everything it runs is logged',
+                ],
+                keywords: 'agent deploy automatic fix install autonomous approve permission',
+            },
+            {
+                name: 'Claude Code and Codex',
+                body: 'Prefer the tool you already pay for? Start Claude Code or Codex beside the terminal, in the folder you choose. It runs on your server and you sign in there with your own account; Termi never sees that login, and everyone on a shared server uses their own.',
+                keywords: 'claude code codex subscription chatgpt plan pro max coding agent',
             },
             {
                 name: 'Assistant',

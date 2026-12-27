@@ -397,12 +397,27 @@ export type ChatEvent =
     | { type: 'done'; messageId: string; text: string; remembered: string[] }
     | { type: 'error'; message: string };
 
-export async function chat(
+export interface Turn {
+    userId: string;
+    config: AiConfig;
+    secrets: string[];
+    memoryEnabled: boolean;
+    conversationId: string;
+    system: string;
+    messages: ChatMessage[];
+}
+
+/**
+ * Everything before the model is asked: redact, open or start the
+ * conversation, build the instructions, store the user's message.
+ */
+export async function beginTurn(
     userId: string,
     input: ChatInput,
     emit: (e: ChatEvent) => void,
-    signal?: AbortSignal,
-): Promise<void> {
+    /** The agent: the server it works on, and what it did there earlier. */
+    agent?: { server: string; log: (conversationId: string) => Promise<string> },
+): Promise<Turn> {
     const config = await resolveAiConfig(userId);
     if (!config)
         throw new AiError('No AI provider is set up. Add one in Settings → AI assistant.', 400);
@@ -436,16 +451,19 @@ export async function chat(
         orderBy: { createdAt: 'desc' },
         take: HISTORY_TURNS,
     });
-    const messages: ChatMessage[] = history
-        .reverse()
-        .map((m) => ({
-            role: m.role as 'user' | 'assistant',
-            content: open(m.content, 'AiMessage', 'content', userId),
-        }))
-        .filter((m) => m.content);
+    const messages: ChatMessage[] = [];
+    for (const m of history.reverse()) {
+        const role = m.role as 'user' | 'assistant';
+        const content = open(m.content, 'AiMessage', 'content', userId);
+        if (!content) continue;
+        // The agent writes several notes per task; the model gets one turn.
+        const last = messages.at(-1);
+        if (last?.role === role) last.content += `\n\n${content}`;
+        else messages.push({ role, content });
+    }
 
     let activeServer: string | null = null;
-    if (input.serverId) {
+    if (input.serverId && !agent) {
         const s = await prisma.server.findFirst({
             where: {
                 id: input.serverId,
@@ -460,9 +478,10 @@ export async function chat(
         activeServer = s?.name ?? null;
     }
 
-    const [servers, memories] = await Promise.all([
+    const [servers, memories, log] = await Promise.all([
         serverBriefs(userId),
         settings.memoryEnabled ? listMemories(userId) : Promise.resolve([]),
+        agent?.log(conversationId) ?? '',
     ]);
     // Names and memories are user-written too: redact them like everything else.
     const system = redact(
@@ -471,12 +490,16 @@ export async function chat(
             memoryEnabled: settings.memoryEnabled,
             servers,
             activeServer,
+            agentServer: agent?.server,
         }),
         secrets,
     ).text;
 
     const turn = userTurn(msg.text, screen?.text);
-    messages.push({ role: 'user', content: turn });
+    messages.push({
+        role: 'user',
+        content: log ? `${redact(log, secrets).text}\n\n${turn}` : turn,
+    });
     await prisma.aiMessage.create({
         data: {
             conversationId,
@@ -485,19 +508,24 @@ export async function chat(
             content: sealField(turn, 'AiMessage', 'content', userId),
         },
     });
-
-    let reply = '';
-    await streamChat({
+    return {
+        userId,
         config,
+        secrets,
+        memoryEnabled: settings.memoryEnabled,
+        conversationId,
         system,
         messages,
-        signal,
-        onText: (t) => {
-            reply += t;
-            emit({ type: 'delta', text: t });
-        },
-    });
+    };
+}
 
+/** Store a reply (redacted, memory notes taken out) and tell the browser. */
+export async function saveReply(
+    turn: Turn,
+    reply: string,
+    emit: (e: ChatEvent) => void,
+): Promise<void> {
+    const { userId, conversationId, secrets } = turn;
     const { text, memories: facts } = extractMemories(reply);
     // The model never saw a secret, but its reply is redacted too before storing.
     const stored = redact(text, secrets).text;
@@ -514,6 +542,27 @@ export async function chat(
         data: { updatedAt: new Date() },
     });
     const remembered =
-        settings.memoryEnabled && facts.length ? await remember(userId, facts, secrets) : [];
+        turn.memoryEnabled && facts.length ? await remember(userId, facts, secrets) : [];
     emit({ type: 'done', messageId: saved.id, text: stored, remembered });
+}
+
+export async function chat(
+    userId: string,
+    input: ChatInput,
+    emit: (e: ChatEvent) => void,
+    signal?: AbortSignal,
+): Promise<void> {
+    const turn = await beginTurn(userId, input, emit);
+    let reply = '';
+    await streamChat({
+        config: turn.config,
+        system: turn.system,
+        messages: turn.messages,
+        signal,
+        onText: (t) => {
+            reply += t;
+            emit({ type: 'delta', text: t });
+        },
+    });
+    await saveReply(turn, reply, emit);
 }

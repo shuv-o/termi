@@ -85,6 +85,8 @@ export const ModelName = {
   AiSettings: 'AiSettings',
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
+  AiAgentRun: 'AiAgentRun',
+  AiAgentStep: 'AiAgentStep',
   AiMemory: 'AiMemory',
   Device: 'Device'
 } as const
@@ -201,6 +203,7 @@ export const ServerScalarFieldEnum = {
   colorDepth: 'colorDepth',
   rdpSecurity: 'rdpSecurity',
   connectFrom: 'connectFrom',
+  aiAgent: 'aiAgent',
   isFavorite: 'isFavorite',
   lastUsedAt: 'lastUsedAt',
   useCount: 'useCount',
@@ -643,6 +646,40 @@ export const AiMessageScalarFieldEnum = {
 } as const
 
 export type AiMessageScalarFieldEnum = (typeof AiMessageScalarFieldEnum)[keyof typeof AiMessageScalarFieldEnum]
+
+
+export const AiAgentRunScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  serverId: 'serverId',
+  conversationId: 'conversationId',
+  status: 'status',
+  allowChanges: 'allowChanges',
+  heartbeatAt: 'heartbeatAt',
+  createdAt: 'createdAt',
+  endedAt: 'endedAt'
+} as const
+
+export type AiAgentRunScalarFieldEnum = (typeof AiAgentRunScalarFieldEnum)[keyof typeof AiAgentRunScalarFieldEnum]
+
+
+export const AiAgentStepScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  userId: 'userId',
+  kind: 'kind',
+  level: 'level',
+  status: 'status',
+  content: 'content',
+  output: 'output',
+  note: 'note',
+  exitCode: 'exitCode',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type AiAgentStepScalarFieldEnum = (typeof AiAgentStepScalarFieldEnum)[keyof typeof AiAgentStepScalarFieldEnum]
 
 
 export const AiMemoryScalarFieldEnum = {

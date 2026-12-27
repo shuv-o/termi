@@ -7,5 +7,5 @@ import { aiStatus } from '@/lib/services/ai.service';
 export async function GET() {
     const user = await getCurrentUser();
     if (!user) return unauthorizedResponse();
-    return successResponse(await aiStatus(user.id));
+    return successResponse({ ...(await aiStatus(user.id)), userId: user.id });
 }

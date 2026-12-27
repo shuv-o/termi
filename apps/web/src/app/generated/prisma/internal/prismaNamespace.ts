@@ -431,6 +431,8 @@ export const ModelName = {
   AiSettings: 'AiSettings',
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
+  AiAgentRun: 'AiAgentRun',
+  AiAgentStep: 'AiAgentStep',
   AiMemory: 'AiMemory',
   Device: 'Device'
 } as const
@@ -448,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "serverGroup" | "server" | "connection" | "persistentSession" | "gatewayInstance" | "liveConnection" | "auditLog" | "oAuthAccount" | "passkey" | "pushSubscription" | "serverMonitorConfig" | "serverHealthRecord" | "benchmarkRun" | "recording" | "tunnelSession" | "recoveryCode" | "emailOTP" | "commandSnippet" | "keychainCredential" | "serverInvitation" | "serverShare" | "serverHardeningRun" | "workspace" | "team" | "teamMember" | "teamServer" | "teamInvitation" | "sessionShare" | "sshSecurityKey" | "aiSettings" | "aiConversation" | "aiMessage" | "aiMemory" | "device"
+    modelProps: "user" | "session" | "serverGroup" | "server" | "connection" | "persistentSession" | "gatewayInstance" | "liveConnection" | "auditLog" | "oAuthAccount" | "passkey" | "pushSubscription" | "serverMonitorConfig" | "serverHealthRecord" | "benchmarkRun" | "recording" | "tunnelSession" | "recoveryCode" | "emailOTP" | "commandSnippet" | "keychainCredential" | "serverInvitation" | "serverShare" | "serverHardeningRun" | "workspace" | "team" | "teamMember" | "teamServer" | "teamInvitation" | "sessionShare" | "sshSecurityKey" | "aiSettings" | "aiConversation" | "aiMessage" | "aiAgentRun" | "aiAgentStep" | "aiMemory" | "device"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2968,6 +2970,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiAgentRun: {
+      payload: Prisma.$AiAgentRunPayload<ExtArgs>
+      fields: Prisma.AiAgentRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiAgentRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiAgentRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>
+        }
+        findFirst: {
+          args: Prisma.AiAgentRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiAgentRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>
+        }
+        findMany: {
+          args: Prisma.AiAgentRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>[]
+        }
+        create: {
+          args: Prisma.AiAgentRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>
+        }
+        createMany: {
+          args: Prisma.AiAgentRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiAgentRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>[]
+        }
+        delete: {
+          args: Prisma.AiAgentRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>
+        }
+        update: {
+          args: Prisma.AiAgentRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiAgentRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiAgentRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiAgentRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiAgentRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentRunPayload>
+        }
+        aggregate: {
+          args: Prisma.AiAgentRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiAgentRun>
+        }
+        groupBy: {
+          args: Prisma.AiAgentRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiAgentRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiAgentRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiAgentRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiAgentStep: {
+      payload: Prisma.$AiAgentStepPayload<ExtArgs>
+      fields: Prisma.AiAgentStepFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiAgentStepFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiAgentStepFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>
+        }
+        findFirst: {
+          args: Prisma.AiAgentStepFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiAgentStepFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>
+        }
+        findMany: {
+          args: Prisma.AiAgentStepFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>[]
+        }
+        create: {
+          args: Prisma.AiAgentStepCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>
+        }
+        createMany: {
+          args: Prisma.AiAgentStepCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiAgentStepCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>[]
+        }
+        delete: {
+          args: Prisma.AiAgentStepDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>
+        }
+        update: {
+          args: Prisma.AiAgentStepUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiAgentStepDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiAgentStepUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiAgentStepUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiAgentStepUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiAgentStepPayload>
+        }
+        aggregate: {
+          args: Prisma.AiAgentStepAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiAgentStep>
+        }
+        groupBy: {
+          args: Prisma.AiAgentStepGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiAgentStepGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiAgentStepCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiAgentStepCountAggregateOutputType> | number
+        }
+      }
+    }
     AiMemory: {
       payload: Prisma.$AiMemoryPayload<ExtArgs>
       fields: Prisma.AiMemoryFieldRefs
@@ -3251,6 +3401,7 @@ export const ServerScalarFieldEnum = {
   colorDepth: 'colorDepth',
   rdpSecurity: 'rdpSecurity',
   connectFrom: 'connectFrom',
+  aiAgent: 'aiAgent',
   isFavorite: 'isFavorite',
   lastUsedAt: 'lastUsedAt',
   useCount: 'useCount',
@@ -3693,6 +3844,40 @@ export const AiMessageScalarFieldEnum = {
 } as const
 
 export type AiMessageScalarFieldEnum = (typeof AiMessageScalarFieldEnum)[keyof typeof AiMessageScalarFieldEnum]
+
+
+export const AiAgentRunScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  serverId: 'serverId',
+  conversationId: 'conversationId',
+  status: 'status',
+  allowChanges: 'allowChanges',
+  heartbeatAt: 'heartbeatAt',
+  createdAt: 'createdAt',
+  endedAt: 'endedAt'
+} as const
+
+export type AiAgentRunScalarFieldEnum = (typeof AiAgentRunScalarFieldEnum)[keyof typeof AiAgentRunScalarFieldEnum]
+
+
+export const AiAgentStepScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  userId: 'userId',
+  kind: 'kind',
+  level: 'level',
+  status: 'status',
+  content: 'content',
+  output: 'output',
+  note: 'note',
+  exitCode: 'exitCode',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type AiAgentStepScalarFieldEnum = (typeof AiAgentStepScalarFieldEnum)[keyof typeof AiAgentStepScalarFieldEnum]
 
 
 export const AiMemoryScalarFieldEnum = {
@@ -4203,6 +4388,8 @@ export type GlobalOmitConfig = {
   aiSettings?: Prisma.AiSettingsOmit
   aiConversation?: Prisma.AiConversationOmit
   aiMessage?: Prisma.AiMessageOmit
+  aiAgentRun?: Prisma.AiAgentRunOmit
+  aiAgentStep?: Prisma.AiAgentStepOmit
   aiMemory?: Prisma.AiMemoryOmit
   device?: Prisma.DeviceOmit
 }

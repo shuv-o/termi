@@ -15,11 +15,20 @@ import {
     Trash2,
 } from 'lucide-react';
 
+import { AgentConsent } from '@/components/ai/AgentAccess';
 import { AiMessageView } from '@/components/ai/AiReply';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Textarea } from '@/components/ui/textarea';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { useAgentServers } from '@/lib/ai/useAgentServers';
 import { useAiStatus, useAssistant } from '@/lib/ai/useAssistant';
 
 interface ConversationItem {
@@ -27,6 +36,8 @@ interface ConversationItem {
     title: string;
     updatedAt: string;
 }
+
+const NO_SERVER = 'none';
 
 const STARTERS = [
     'Write a systemd service for a Node.js app',
@@ -40,7 +51,24 @@ function AssistantPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { status } = useAiStatus();
-    const { conversationId, messages, sending, error, redacted, send, stop, load } = useAssistant();
+    const {
+        conversationId,
+        messages,
+        sending,
+        working,
+        error,
+        redacted,
+        send,
+        stop,
+        answer,
+        load,
+    } = useAssistant();
+    // A server to work on, or none: just talk.
+    const { servers: owned, setEnabled } = useAgentServers();
+    const servers = owned?.filter((x) => !x.needsKey) ?? null;
+    const [workOn, setWorkOn] = useState(NO_SERVER);
+    const target = servers?.find((x) => x.id === workOn) ?? null;
+    const needsConsent = !!target && !target.enabled;
     const [conversations, setConversations] = useState<ConversationItem[] | null>(null);
     const [draft, setDraft] = useState(() => params.get('q') ?? '');
     const [showList, setShowList] = useState(false);
@@ -73,9 +101,9 @@ function AssistantPage() {
     };
 
     const submit = async (text: string) => {
-        if (!text.trim() || sending) return;
+        if (!text.trim() || sending || needsConsent) return;
         setDraft('');
-        const id = await send(text);
+        const id = await send(text, target ? { serverId: target.id, agent: true } : {});
         if (id && id !== conversationId) {
             router.replace(`/panel/assistant?c=${encodeURIComponent(id)}`);
         }
@@ -225,7 +253,23 @@ function AssistantPage() {
                                 </div>
                             </div>
                         ) : (
-                            messages.map((m) => <AiMessageView key={m.id} message={m} />)
+                            messages.map((m) => (
+                                <AiMessageView
+                                    key={m.id}
+                                    message={m}
+                                    onAnswer={working ? answer : undefined}
+                                />
+                            ))
+                        )}
+                        {needsConsent && (
+                            <AgentConsent
+                                serverName={target.name}
+                                onAllow={async () => {
+                                    const problem = await setEnabled(target.id, true);
+                                    if (problem) toast('error', problem);
+                                }}
+                                onCancel={() => setWorkOn(NO_SERVER)}
+                            />
                         )}
                         {error && <p className="text-sm text-danger">{error}</p>}
                         <div ref={endRef} />
@@ -263,12 +307,39 @@ function AssistantPage() {
                                         Stop
                                     </Button>
                                 ) : (
-                                    <Button type="submit" disabled={!draft.trim()}>
+                                    <Button type="submit" disabled={!draft.trim() || needsConsent}>
                                         <SendHorizontal />
                                         Send
                                     </Button>
                                 )}
                             </div>
+                            {servers && servers.length > 0 && (
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span id="work-on">Work on</span>
+                                    <Select
+                                        value={workOn}
+                                        onValueChange={setWorkOn}
+                                        disabled={sending}
+                                    >
+                                        <SelectTrigger
+                                            aria-labelledby="work-on"
+                                            className="h-8 w-auto min-w-40 max-w-64 text-xs sm:h-8 sm:text-xs"
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={NO_SERVER}>
+                                                No server, just talk
+                                            </SelectItem>
+                                            {servers.map((x) => (
+                                                <SelectItem key={x.id} value={x.id}>
+                                                    {x.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
                             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                                 {redacted > 0

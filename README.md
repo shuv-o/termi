@@ -121,7 +121,9 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 
 ### ✨ AI Assistant
 
-- **Ask about your servers, errors and commands** in the Assistant page, or with **Ask AI** beside any terminal: explain what's on screen, find out why a command failed, or turn a request into a command. Suggested commands are pasted into the terminal, never run
+- **Ask about your servers, errors and commands** in the Assistant page, or with **Ask AI** beside any terminal: explain what's on screen, find out why a command failed, or turn a request into a command. Suggested commands are pasted into the terminal, not run
+- **Let it do the work** on a server you own and turn it on for: "deploy the app in /srv/shop", "fix this error", "why is the disk full". It looks around, proposes a plan, runs it with live output, fixes what fails and checks the result. Commands that only look run by themselves; anything that changes something needs your approval, and deletes, `sudo`, file changes and anything Termi doesn't recognise always ask, showing the exact command. Termi enforces this, not the model. Stop it any time; every command is in the audit log
+- **Claude Code or Codex, with your own subscription**: pick either in the same side panel. The official program runs on your server in the folder you choose, and you sign in inside it; Termi never handles that login. Several Termi users on one server each keep their own sign-in and use their own plan
 - **Anthropic, OpenAI, or your own model**: the deployment can offer one to everyone (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`), and each user can bring their own key, model and endpoint, including OpenAI-compatible servers such as vLLM, Ollama or LM Studio
 - **Secrets never leave**: every password, private key and passphrase Termi holds for you, plus anything that looks like a secret (keys in URLs, `password=…`, tokens), is removed before a message is sent or saved. The assistant knows your servers by name only, never their addresses or credentials
 - **Memory**: conversations are kept (encrypted), and the assistant remembers lasting facts about your setup; you can see, delete or turn off what it remembers
@@ -469,7 +471,7 @@ See [SECURITY.md](SECURITY.md) for the full security policy, vulnerability repor
 
 ## 🧭 Roadmap
 
-The AI assistant planned here has shipped: bring-your-own provider (Anthropic, OpenAI or any OpenAI-compatible server, including local models), grounded in your terminal and servers, and read-only — it suggests commands and never runs them.
+The AI assistant planned here has shipped: bring-your-own provider (Anthropic, OpenAI or any OpenAI-compatible server, including local models), grounded in your terminal and servers, and able to do the work on servers you allow, asking before it changes anything.
 
 Ideas for what comes next, open to discussion:
 

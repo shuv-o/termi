@@ -33,7 +33,8 @@ interface Target {
         | 'aiSettings'
         | 'aiConversation'
         | 'aiMessage'
-        | 'aiMemory';
+        | 'aiMemory'
+        | 'aiAgentStep';
     fields: string[];
     /** Column holding the owning user's id. */
     owner: 'userId' | 'id';
@@ -70,6 +71,12 @@ const TARGETS: Target[] = [
     { model: 'AiConversation', table: 'aiConversation', owner: 'userId', fields: ['title'] },
     { model: 'AiMessage', table: 'aiMessage', owner: 'userId', fields: ['content'] },
     { model: 'AiMemory', table: 'aiMemory', owner: 'userId', fields: ['content'] },
+    {
+        model: 'AiAgentStep',
+        table: 'aiAgentStep',
+        owner: 'userId',
+        fields: ['content', 'output', 'note'],
+    },
 ];
 
 type Row = Record<string, string | null>;

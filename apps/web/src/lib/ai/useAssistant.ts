@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { StepView } from '@/lib/ai/agent/tools';
 
 /**
  * One assistant conversation in the browser: loads it, sends a message and
@@ -9,14 +10,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface AssistantMessage {
     id: string;
-    role: 'user' | 'assistant';
+    /** "step": something the agent proposed or did (`step`). */
+    role: 'user' | 'assistant' | 'step';
     content: string;
+    step?: StepView;
+    createdAt?: string;
     /** Facts the assistant saved from this reply. */
     remembered?: string[];
     streaming?: boolean;
 }
 
 export interface AiStatus {
+    /** Names this person's own Claude Code / Codex sign-in folder on a server. */
+    userId: string;
     available: boolean;
     source: 'own' | 'deployment' | null;
     provider: 'anthropic' | 'openai' | null;
@@ -59,6 +65,10 @@ export function displayUserText(content: string): { text: string; hadScreen: boo
         : { text: content, hadScreen: false };
 }
 
+/** Live output kept on screen per step; the saved step has its start and end. */
+const MAX_LIVE = 20_000;
+const FINISHED = ['done', 'failed', 'denied'];
+
 export function useAssistant(initialId: string | null = null) {
     const [conversationId, setConversationId] = useState<string | null>(initialId);
     const [messages, setMessages] = useState<AssistantMessage[]>([]);
@@ -66,6 +76,8 @@ export function useAssistant(initialId: string | null = null) {
     const [error, setError] = useState<string | null>(null);
     const [redacted, setRedacted] = useState(0);
     const abortRef = useRef<AbortController | null>(null);
+    // The agent's task, while one is running.
+    const [runId, setRunId] = useState<string | null>(null);
 
     const load = useCallback(async (id: string | null) => {
         abortRef.current?.abort();
@@ -78,16 +90,61 @@ export function useAssistant(initialId: string | null = null) {
         }
         const res = await fetch(`/api/ai/conversations/${encodeURIComponent(id)}`);
         const body = await res.json();
-        if (body.success) setMessages(body.data.conversation.messages);
-        else setError(body.error ?? 'Could not open that conversation.');
+        if (body.success) {
+            const steps: AssistantMessage[] = (body.data.steps as StepView[]).map((step) => ({
+                id: step.id,
+                role: 'step',
+                content: '',
+                step,
+                createdAt: step.createdAt,
+            }));
+            const all: AssistantMessage[] = [...body.data.conversation.messages, ...steps];
+            setMessages(all.sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? '')));
+        } else setError(body.error ?? 'Could not open that conversation.');
     }, []);
 
-    const stop = useCallback(() => abortRef.current?.abort(), []);
+    const stop = useCallback(() => {
+        const controller = abortRef.current;
+        if (!runId) return controller?.abort();
+        // Let the task end itself: it stops the command on the server and says
+        // where it got to. Closing the request ends it too, if that fails.
+        void fetch(`/api/ai/agent/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST' });
+        setTimeout(() => controller?.abort(), 15_000);
+    }, [runId]);
+
+    /** Answer a step the agent is waiting on. */
+    const answer = useCallback(
+        async (stepId: string, choice: 'allow' | 'allow-all' | 'deny', note?: string) => {
+            setError(null);
+            try {
+                const res = await fetch(`/api/ai/agent/steps/${encodeURIComponent(stepId)}`, {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ answer: choice, ...(note?.trim() && { note }) }),
+                });
+                const body = await res.json().catch(() => null);
+                if (res.ok) return true;
+                setError(body?.error ?? 'Your answer could not be sent.');
+            } catch {
+                setError('Your answer could not be sent. Check your connection.');
+            }
+            return false;
+        },
+        [],
+    );
+
+    // Leaving the page ends the agent's task, so ask first.
+    useEffect(() => {
+        if (!runId) return;
+        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [runId]);
 
     const send = useCallback(
         async (
             message: string,
-            extra: { screen?: string | null; serverId?: string | null } = {},
+            extra: { screen?: string | null; serverId?: string | null; agent?: boolean } = {},
         ): Promise<string | null> => {
             const text = message.trim();
             if (!text || sending) return null;
@@ -95,15 +152,42 @@ export function useAssistant(initialId: string | null = null) {
             setError(null);
             const controller = new AbortController();
             abortRef.current = controller;
-            const replyId = `pending-${Date.now()}`;
+            const base = `pending-${Date.now()}`;
+            // The reply being written. The agent writes several, with steps
+            // in between; null while a step is the latest thing.
+            let parts = 0;
+            let replyId: string | null = base;
+            const openReply = () => {
+                const id = `${base}-${++parts}`;
+                replyId = id;
+                setMessages((m) => [...m, { id, role: 'assistant', content: '', streaming: true }]);
+                return id;
+            };
+            const onStep = (step: StepView) => {
+                const open = replyId;
+                replyId = null;
+                setMessages((m) => {
+                    const list = m.filter((x) => !(x.id === open && !x.content));
+                    const entry: AssistantMessage = {
+                        id: step.id,
+                        role: 'step',
+                        content: '',
+                        step,
+                    };
+                    return list.some((x) => x.id === step.id)
+                        ? list.map((x) => (x.id === step.id ? entry : x))
+                        : [...list, entry];
+                });
+                if (FINISHED.includes(step.status)) openReply();
+            };
             setMessages((m) => [
                 ...m,
                 {
-                    id: `${replyId}-q`,
+                    id: `${base}-q`,
                     role: 'user',
                     content: extra.screen ? `${text}\n\n<terminal_output>` : text,
                 },
-                { id: replyId, role: 'assistant', content: '', streaming: true },
+                { id: base, role: 'assistant', content: '', streaming: true },
             ]);
             let newId = conversationId;
             try {
@@ -134,16 +218,37 @@ export function useAssistant(initialId: string | null = null) {
                             newId = e.conversationId;
                             setConversationId(e.conversationId);
                             setRedacted(e.redacted);
-                        } else if (e.type === 'delta') {
+                        } else if (e.type === 'run') {
+                            setRunId(e.runId);
+                        } else if (e.type === 'step') {
+                            onStep(e.step);
+                        } else if (e.type === 'output') {
                             setMessages((m) =>
                                 m.map((x) =>
-                                    x.id === replyId ? { ...x, content: x.content + e.text } : x,
+                                    x.id === e.stepId && x.step
+                                        ? {
+                                              ...x,
+                                              step: {
+                                                  ...x.step,
+                                                  output: (x.step.output + e.text).slice(-MAX_LIVE),
+                                              },
+                                          }
+                                        : x,
+                                ),
+                            );
+                        } else if (e.type === 'delta') {
+                            const id = replyId ?? openReply();
+                            setMessages((m) =>
+                                m.map((x) =>
+                                    x.id === id ? { ...x, content: x.content + e.text } : x,
                                 ),
                             );
                         } else if (e.type === 'done') {
+                            const id = replyId ?? openReply();
+                            replyId = null;
                             setMessages((m) =>
                                 m.map((x) =>
-                                    x.id === replyId
+                                    x.id === id
                                         ? {
                                               id: e.messageId,
                                               role: 'assistant',
@@ -163,9 +268,10 @@ export function useAssistant(initialId: string | null = null) {
             } finally {
                 setMessages((m) =>
                     m
-                        .map((x) => (x.id === replyId ? { ...x, streaming: false } : x))
-                        .filter((x) => !(x.id === replyId && !x.content)),
+                        .map((x) => (x.streaming ? { ...x, streaming: false } : x))
+                        .filter((x) => x.role !== 'assistant' || x.content),
                 );
+                setRunId(null);
                 setSending(false);
                 abortRef.current = null;
             }
@@ -174,5 +280,16 @@ export function useAssistant(initialId: string | null = null) {
         [conversationId, sending],
     );
 
-    return { conversationId, messages, sending, error, redacted, send, stop, load };
+    return {
+        conversationId,
+        messages,
+        sending,
+        working: runId !== null,
+        error,
+        redacted,
+        send,
+        stop,
+        answer,
+        load,
+    };
 }

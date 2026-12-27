@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+**Upgrading:** one new database migration (applied when the web image starts). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat`; it sends something at least every 15 seconds.
+
+### Added
+
+- **The assistant can do the work.** On your own SSH servers you can turn on "Let it work on this server", beside a terminal or on the Assistant page, and say what you want: deploy a folder, fix an error, free up disk space. It looks around, shows a plan to approve, runs it with live output, fixes what fails, checks the result and says how to undo it.
+  - Commands that only look (`ls`, `git status`, logs) run by themselves. Ordinary changes run if you approved that exact command in the plan, or allowed changes for the task. Deletes, `sudo`, firewall and database changes, every file it writes and anything Termi doesn't recognise always ask, showing exactly what would run. Termi's server decides this, not the model.
+  - A file it replaces is backed up next to it. Stop, signing out, locking the app or turning it off ends the task and the command it is running. Everything it runs is in the audit log.
+  - Output is cleaned of your saved passwords and keys, and of anything that looks like a secret, before it reaches the AI provider or the history.
+- **Claude Code and Codex in the side panel.** Choose them instead of the assistant to use your own subscription: the official program starts on your server, in the folder you pick, and you sign in inside it. Termi doesn't read or store that sign-in. When several Termi users work on one server, even through the same Linux login, each has their own sign-in folder and uses their own subscription. (People with the same Linux login, or root, can still open each other's files there; use separate Linux users if that matters.)
+
 ### Changed
 
 - **Adding a server is one short form.** Address, sign-in, name and the connection test sit in a single card, in the order you need them, instead of being spread over several. Paste `root@203.0.113.10:2222` or a whole `ssh` command into the host field and the port and username fill in. The name is optional (it defaults to the host), a private key can be read from any file, and a saved login is one of the sign-in choices. Jump host, key forwarding, connect from and screen size are under Connection options. Editing a server uses the same form.

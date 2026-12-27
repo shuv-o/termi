@@ -6,6 +6,7 @@
  * NOT through the interactive terminal session system in apps/gateway.
  */
 
+import type { Client } from 'ssh2';
 import { prisma } from '@/lib/db';
 import { pinOf } from '@/lib/security/host-key';
 import { decryptCredentials } from '@/lib/crypto/credentials';
@@ -29,7 +30,7 @@ export interface BroadcastResult {
     durationMs: number;
 }
 
-interface BroadcastServer {
+export interface BroadcastServer {
     id: string;
     name: string;
     host: string;
@@ -118,19 +119,59 @@ function truncate(output: string): string {
         : output;
 }
 
+/** A pooled SSH connection to a runnable server. Call `release` when done. */
+export async function connectRunnable(
+    server: BroadcastServer,
+): Promise<{ client: Client; release: () => void }> {
+    let creds;
+    try {
+        // Decrypt credentials first — the DB stores them encrypted.
+        creds = decryptCredentials(
+            {
+                host: server.host,
+                username: server.username,
+                password: server.password ?? undefined,
+                privateKey: server.privateKey ?? undefined,
+                passphrase: server.passphrase ?? undefined,
+            },
+            server.userId,
+        );
+    } catch {
+        throw new Error('Failed to decrypt credentials');
+    }
+    const config: SSHPoolConfig = {
+        id: server.id,
+        host: creds.host,
+        port: server.port,
+        username: creds.username,
+        password: creds.password,
+        privateKey: creds.privateKey,
+        passphrase: creds.passphrase,
+        jump: await loadJump(server.jumpServerId, server.userId),
+        hostKey: pinOf(server),
+        certificate: server.certificate,
+    };
+    const { client, key } = await sshPool.acquire(config);
+    let released = false;
+    return {
+        client,
+        release: () => {
+            if (released) return;
+            released = true;
+            sshPool.release(key);
+        },
+    };
+}
+
 /** Runs `command` on one server via the pooled SSH connection. Never rejects. */
 function execOne(server: BroadcastServer, command: string): Promise<BroadcastResult> {
     const started = Date.now();
 
     return new Promise((resolve) => {
-        let poolKey: string | undefined;
-        let released = false;
+        let release: (() => void) | undefined;
 
         const done = (partial: Omit<BroadcastResult, 'serverId' | 'serverName' | 'durationMs'>) => {
-            if (!released) {
-                released = true;
-                if (poolKey) sshPool.release(poolKey);
-            }
+            release?.();
             resolve({
                 serverId: server.id,
                 serverName: server.name,
@@ -139,46 +180,10 @@ function execOne(server: BroadcastServer, command: string): Promise<BroadcastRes
             });
         };
 
-        let creds;
-        try {
-            // Decrypt credentials first — the DB stores them encrypted.
-            creds = decryptCredentials(
-                {
-                    host: server.host,
-                    username: server.username,
-                    password: server.password ?? undefined,
-                    privateKey: server.privateKey ?? undefined,
-                    passphrase: server.passphrase ?? undefined,
-                },
-                server.userId,
-            );
-        } catch {
-            done({
-                success: false,
-                output: '',
-                error: 'Failed to decrypt credentials',
-                exitCode: null,
-            });
-            return;
-        }
-
-        const config = (jump: SSHPoolConfig['jump']): SSHPoolConfig => ({
-            id: server.id,
-            host: creds.host,
-            port: server.port,
-            username: creds.username,
-            password: creds.password,
-            privateKey: creds.privateKey,
-            passphrase: creds.passphrase,
-            jump,
-            hostKey: pinOf(server),
-            certificate: server.certificate,
-        });
-
-        loadJump(server.jumpServerId, server.userId)
-            .then((jump) => sshPool.acquire(config(jump)))
-            .then(({ client, key }) => {
-                poolKey = key;
+        connectRunnable(server)
+            .then((connection) => {
+                const { client } = connection;
+                release = connection.release;
 
                 const timer = setTimeout(() => {
                     done({

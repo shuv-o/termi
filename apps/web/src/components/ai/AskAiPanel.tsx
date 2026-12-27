@@ -8,16 +8,48 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { IconButton } from '@/components/ui/icon-button';
 import { Textarea } from '@/components/ui/textarea';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import type { CliToolId } from '@/lib/ai/cli-tools';
+import { useAgentServers } from '@/lib/ai/useAgentServers';
 import { useAiStatus, useAssistant } from '@/lib/ai/useAssistant';
+import { AgentConsent } from './AgentAccess';
 import { AiMessageView } from './AiReply';
+import { CliAgent } from './CliAgent';
 
 /**
- * Ask AI, docked beside a terminal. The recent output can be attached (on by
- * default); the server removes secrets before anything leaves Termi. A
- * suggested command is pasted into the terminal without running it.
+ * AI, docked beside a terminal: Termi's assistant, or Claude Code / Codex
+ * running on the server.
+ *
+ * The assistant can attach the recent output (on by default); the server
+ * removes secrets before anything leaves Termi. On the user's own servers it
+ * can be allowed to do the work itself, asking first. Otherwise a suggested
+ * command is pasted into the terminal without running it.
  */
 
 const QUICK = ['Explain this output', 'Why did the last command fail?', 'How do I fix this?'];
+const TASKS = [
+    'Fix the error on screen',
+    'What is using the most disk space?',
+    'Check that everything on this server is healthy',
+];
+
+type Engine = 'termi' | CliToolId;
+const ENGINE_KEY = 'termi-ai-engine';
+const savedEngine = (): Engine => {
+    try {
+        const v = localStorage.getItem(ENGINE_KEY);
+        return v === 'claude' || v === 'codex' ? v : 'termi';
+    } catch {
+        return 'termi';
+    }
+};
 
 export default function AskAiPanel({
     serverId,
@@ -25,37 +57,79 @@ export default function AskAiPanel({
     readScreen,
     onInsert,
     onClose,
+    onWide,
 }: {
     serverId: string;
     serverName: string;
     readScreen: () => string;
     onInsert: (text: string) => void;
     onClose: () => void;
+    /** Claude Code and Codex draw a whole screen and need more room. */
+    onWide?: (wide: boolean) => void;
 }) {
     const { status } = useAiStatus();
-    const { conversationId, messages, sending, error, redacted, send, stop } = useAssistant();
+    const { conversationId, messages, sending, working, error, redacted, send, stop, answer } =
+        useAssistant();
+    const { servers, setEnabled } = useAgentServers();
+    // The assistant works only on the user's own servers; elsewhere it can talk.
+    const own = servers?.find((x) => x.id === serverId && !x.needsKey) ?? null;
+    const [asking, setAsking] = useState(false);
+    const [accessError, setAccessError] = useState<string | null>(null);
+    const [engine, setEngine] = useState<Engine>(savedEngine);
+    const shown: Engine = engine;
+    const onWideRef = useRef(onWide);
+    onWideRef.current = onWide;
+    useEffect(() => onWideRef.current?.(shown !== 'termi'), [shown]);
+    const [opened, setOpened] = useState<CliToolId[]>([]);
+    if (shown !== 'termi' && !opened.includes(shown)) setOpened([...opened, shown]);
+    const choose = (next: Engine) => {
+        setEngine(next);
+        try {
+            localStorage.setItem(ENGINE_KEY, next);
+        } catch {
+            /* private window */
+        }
+    };
+    const allow = async (on: boolean) => {
+        setAsking(false);
+        setAccessError(await setEnabled(serverId, on));
+    };
     const [draft, setDraft] = useState('');
     const [withScreen, setWithScreen] = useState(true);
     const endRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         endRef.current?.scrollIntoView({ block: 'end' });
-    }, [messages]);
+    }, [messages, asking]);
 
     const ask = (text: string) => {
         if (!text.trim()) return;
         setDraft('');
-        void send(text, { screen: withScreen ? readScreen() : null, serverId });
+        void send(text, {
+            screen: withScreen ? readScreen() : null,
+            serverId,
+            agent: !!own?.enabled,
+        });
     };
 
     return (
         <div className="flex h-full min-h-0 flex-col bg-card">
             <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <p className="min-w-0 flex-1 truncate text-sm font-medium">
-                    Ask AI about {serverName}
-                </p>
-                {conversationId && (
+                <Select value={engine} onValueChange={(v) => choose(v as Engine)}>
+                    <SelectTrigger
+                        aria-label="Which AI to use"
+                        className="h-8 min-w-0 flex-1 border-transparent bg-transparent px-2 font-medium sm:h-8"
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="termi">Assistant (your AI model)</SelectItem>
+                        <SelectItem value="claude">Claude Code</SelectItem>
+                        <SelectItem value="codex">Codex</SelectItem>
+                    </SelectContent>
+                </Select>
+                {conversationId && shown === 'termi' && (
                     <IconButton
                         size="sm"
                         label="Open in Assistant"
@@ -66,7 +140,24 @@ export default function AskAiPanel({
                 <IconButton size="sm" label="Close" icon={X} onClick={onClose} />
             </div>
 
-            {status && !status.available ? (
+            {/* Kept when another one is chosen: switching must not end a session. */}
+            {status &&
+                servers &&
+                opened.map((tool) => (
+                    <div
+                        key={tool}
+                        className={shown === tool ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}
+                    >
+                        <CliAgent
+                            tool={tool}
+                            serverId={serverId}
+                            serverName={serverName}
+                            userId={status.userId}
+                            shared={!servers.some((x) => x.id === serverId)}
+                        />
+                    </div>
+                ))}
+            {shown !== 'termi' ? null : status && !status.available ? (
                 <div className="space-y-3 p-4 text-sm">
                     <p className="font-medium">The assistant isn&apos;t set up yet</p>
                     <p className="text-muted-foreground">
@@ -83,11 +174,12 @@ export default function AskAiPanel({
                         {messages.length === 0 && (
                             <div className="space-y-3">
                                 <p className="text-sm text-muted-foreground">
-                                    Ask about what&apos;s on screen, or describe what you want to do
-                                    and get the command for it.
+                                    {own?.enabled
+                                        ? `Say what you want done on ${serverName}. It works on it here and asks before changing anything.`
+                                        : "Ask about what's on screen, or describe what you want to do and get the command for it."}
                                 </p>
                                 <div className="flex flex-wrap gap-2">
-                                    {QUICK.map((q) => (
+                                    {(own?.enabled ? TASKS : QUICK).map((q) => (
                                         <button
                                             key={q}
                                             type="button"
@@ -101,9 +193,25 @@ export default function AskAiPanel({
                             </div>
                         )}
                         {messages.map((m) => (
-                            <AiMessageView key={m.id} message={m} onInsert={onInsert} />
+                            <AiMessageView
+                                key={m.id}
+                                message={m}
+                                onInsert={onInsert}
+                                onAnswer={working ? answer : undefined}
+                            />
                         ))}
-                        {error && <p className="text-sm text-danger">{error}</p>}
+                        {asking && (
+                            <AgentConsent
+                                serverName={serverName}
+                                onAllow={() => allow(true)}
+                                onCancel={() => setAsking(false)}
+                            />
+                        )}
+                        {(error ?? accessError) && (
+                            <p role="alert" className="text-sm text-danger">
+                                {error ?? accessError}
+                            </p>
+                        )}
                         <div ref={endRef} />
                     </div>
 
@@ -124,10 +232,26 @@ export default function AskAiPanel({
                                 }
                             }}
                             rows={2}
-                            placeholder="Ask, or describe a command you need"
+                            placeholder={
+                                own?.enabled
+                                    ? 'Describe what you want done'
+                                    : 'Ask, or describe a command you need'
+                            }
                             aria-label="Message the assistant"
                             className="resize-none text-sm"
                         />
+                        {own && (
+                            <label className="flex items-center gap-2 text-xs">
+                                <Switch
+                                    checked={own.enabled}
+                                    disabled={working}
+                                    onCheckedChange={(on) =>
+                                        on ? setAsking(true) : void allow(false)
+                                    }
+                                />
+                                Let it work on this server
+                            </label>
+                        )}
                         <div className="flex items-center gap-2">
                             <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
                                 <Checkbox

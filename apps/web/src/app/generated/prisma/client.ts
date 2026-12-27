@@ -232,6 +232,18 @@ export type AiConversation = Prisma.AiConversationModel
  */
 export type AiMessage = Prisma.AiMessageModel
 /**
+ * Model AiAgentRun
+ * One task the agent works on. It lives as long as the request that started
+ * it; `heartbeatAt` stops moving if the web app dies mid-task.
+ */
+export type AiAgentRun = Prisma.AiAgentRunModel
+/**
+ * Model AiAgentStep
+ * A plan, command or file the agent proposed, what was decided, and how it
+ * went. Stored after redaction.
+ */
+export type AiAgentStep = Prisma.AiAgentStepModel
+/**
  * Model AiMemory
  * Lasting facts the assistant keeps about the user's setup and preferences.
  */

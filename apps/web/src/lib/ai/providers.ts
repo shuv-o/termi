@@ -24,6 +24,44 @@ export interface StreamResult {
     stopReason: string | null;
 }
 
+// ── Tool use (the agent) ─────────────────────────────────────────────────────
+
+export interface ToolSpec {
+    name: string;
+    description: string;
+    /** JSON Schema of the input. Inputs are still validated by the caller. */
+    schema: { type: 'object'; properties: Record<string, unknown>; required: string[] };
+}
+
+export interface ToolCall {
+    id: string;
+    name: string;
+    /** Parsed input; undefined when the model wrote invalid JSON. */
+    input: unknown;
+}
+
+/**
+ * The agent's transcript. A model turn is kept exactly as the provider
+ * returned it (`raw`): thinking blocks are only valid unmodified and in place,
+ * so the transcript is append-only for the length of a task.
+ */
+export type AgentMessage =
+    | ChatMessage
+    | { role: 'turn'; raw: unknown }
+    | { role: 'results'; results: { id: string; content: string; isError: boolean }[] };
+
+export interface TurnRequest extends Omit<StreamRequest, 'messages'> {
+    messages: AgentMessage[];
+    tools: ToolSpec[];
+}
+
+export interface TurnResult {
+    /** "tools": run `calls` and continue. Any other value: run nothing. */
+    stop: 'end' | 'tools' | 'length' | 'refusal';
+    calls: ToolCall[];
+    raw: unknown;
+}
+
 const MAX_TOKENS = Number(process.env.AI_MAX_TOKENS) || 16_000;
 const TIMEOUT_MS = 180_000;
 
@@ -84,7 +122,12 @@ function anthropicError(err: unknown): AiError {
     return new AiError('The AI request failed.', 502);
 }
 
-async function streamAnthropic(req: StreamRequest): Promise<StreamResult> {
+/** Stream one request, handing out text as it arrives; resolves to the whole message. */
+async function anthropicMessage(
+    req: Pick<StreamRequest, 'config' | 'system' | 'onText' | 'signal'>,
+    messages: Anthropic.MessageParam[],
+    tools?: Anthropic.Tool[],
+) {
     const { config } = req;
     const client = anthropicClient(config);
     const firstParty = !config.baseUrl;
@@ -93,7 +136,8 @@ async function streamAnthropic(req: StreamRequest): Promise<StreamResult> {
         model: config.model,
         max_tokens: MAX_TOKENS,
         system: req.system,
-        messages: req.messages,
+        messages,
+        ...(tools && { tools }),
         // The system prompt (instructions, memory, servers) is stable across
         // turns: cache it.
         ...(firstParty && { cache_control: { type: 'ephemeral' as const } }),
@@ -105,7 +149,11 @@ async function streamAnthropic(req: StreamRequest): Promise<StreamResult> {
             firstParty && FALLBACK_MODELS.has(config.model)
                 ? // A declined request is retried on a suitable model in the same call.
                   client.beta.messages.stream(
-                      { ...base, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' },
+                      {
+                          ...(base as Anthropic.Beta.MessageCreateParamsNonStreaming),
+                          betas: ['server-side-fallback-2026-07-01'],
+                          fallbacks: 'default',
+                      },
                       { signal: req.signal },
                   )
                 : client.messages.stream(base, { signal: req.signal });
@@ -118,10 +166,68 @@ async function streamAnthropic(req: StreamRequest): Promise<StreamResult> {
         if (final.stop_reason === 'refusal') {
             req.onText('\n\nThe model declined to answer this request.');
         }
-        return { stopReason: final.stop_reason };
+        return final;
     } catch (err) {
+        if (req.signal?.aborted) throw new DOMException('Stopped', 'AbortError');
         throw anthropicError(err);
     }
+}
+
+async function streamAnthropic(req: StreamRequest): Promise<StreamResult> {
+    const final = await anthropicMessage(req, req.messages);
+    return { stopReason: final.stop_reason };
+}
+
+/**
+ * What to send back of a turn another model finished after a refusal: the
+ * declined model's thinking and tool calls, before the last `fallback` marker,
+ * must be left out; everything else goes back unchanged.
+ */
+export function replayable<T extends { type: string }>(content: T[]): T[] {
+    const boundary = content.findLastIndex((b) => b.type === 'fallback');
+    return content.filter(
+        (b, i) => i >= boundary || !['thinking', 'redacted_thinking', 'tool_use'].includes(b.type),
+    );
+}
+
+async function turnAnthropic(req: TurnRequest): Promise<TurnResult> {
+    const messages = req.messages.map((m): Anthropic.MessageParam => {
+        if (m.role === 'turn')
+            return { role: 'assistant', content: m.raw as Anthropic.ContentBlockParam[] };
+        if (m.role === 'results')
+            return {
+                role: 'user',
+                content: m.results.map((r) => ({
+                    type: 'tool_result',
+                    tool_use_id: r.id,
+                    content: r.content,
+                    is_error: r.isError,
+                })),
+            };
+        return m;
+    });
+    const tools = req.tools.map((t) => ({
+        name: t.name,
+        description: t.description,
+        input_schema: t.schema,
+    }));
+    const final = await anthropicMessage(req, messages, tools);
+    const raw = replayable(final.content as { type: string }[]);
+    const calls = raw
+        .filter((b) => b.type === 'tool_use')
+        .map((b) => {
+            const { id, name, input } = b as unknown as ToolCall;
+            return { id, name, input };
+        });
+    const stop =
+        final.stop_reason === 'tool_use' && calls.length
+            ? 'tools'
+            : final.stop_reason === 'refusal'
+              ? 'refusal'
+              : final.stop_reason === 'max_tokens'
+                ? 'length'
+                : 'end';
+    return { stop, calls, raw };
 }
 
 async function anthropicModels(config: AiConfig): Promise<string[]> {
@@ -172,7 +278,26 @@ async function openaiFailure(res: Response): Promise<AiError> {
     );
 }
 
-async function streamOpenAI(req: StreamRequest): Promise<StreamResult> {
+interface OpenAIChunk {
+    choices?: {
+        delta?: {
+            content?: string | null;
+            tool_calls?: {
+                index?: number;
+                id?: string;
+                function?: { name?: string; arguments?: string };
+            }[];
+        };
+        finish_reason?: string | null;
+    }[];
+}
+
+/** Post a streaming chat completion and hand out its chunks. */
+async function* openaiChunks(
+    req: Pick<StreamRequest, 'config' | 'system' | 'signal'>,
+    messages: unknown[],
+    tools?: unknown[],
+): AsyncGenerator<OpenAIChunk> {
     const { config } = req;
     if (!config.apiKey && !config.baseUrl)
         throw new AiError('Add an OpenAI API key, or the URL of your own endpoint.', 400);
@@ -185,7 +310,8 @@ async function streamOpenAI(req: StreamRequest): Promise<StreamResult> {
                 model: config.model,
                 stream: true,
                 ...(process.env.AI_MAX_TOKENS && { max_tokens: MAX_TOKENS }),
-                messages: [{ role: 'system', content: req.system }, ...req.messages],
+                messages: [{ role: 'system', content: req.system }, ...messages],
+                ...(tools && { tools }),
             }),
             signal: req.signal ?? AbortSignal.timeout(TIMEOUT_MS),
         });
@@ -195,13 +321,12 @@ async function streamOpenAI(req: StreamRequest): Promise<StreamResult> {
     }
     if (!res.ok || !res.body) throw await openaiFailure(res);
 
-    let stopReason: string | null = null;
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
     for (;;) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done) return;
         buffer += decoder.decode(value, { stream: true });
         let nl: number;
         while ((nl = buffer.indexOf('\n')) >= 0) {
@@ -209,20 +334,88 @@ async function streamOpenAI(req: StreamRequest): Promise<StreamResult> {
             buffer = buffer.slice(nl + 1);
             if (!line.startsWith('data:')) continue;
             const data = line.slice(5).trim();
-            if (data === '[DONE]') return { stopReason };
+            if (data === '[DONE]') return;
+            let chunk: OpenAIChunk;
             try {
-                const chunk = JSON.parse(data) as {
-                    choices?: { delta?: { content?: string }; finish_reason?: string | null }[];
-                };
-                const choice = chunk.choices?.[0];
-                if (choice?.delta?.content) req.onText(choice.delta.content);
-                if (choice?.finish_reason) stopReason = choice.finish_reason;
+                chunk = JSON.parse(data) as OpenAIChunk;
             } catch {
-                /* keep-alive or partial line */
+                continue; // keep-alive or partial line
             }
+            yield chunk;
         }
     }
+}
+
+async function streamOpenAI(req: StreamRequest): Promise<StreamResult> {
+    let stopReason: string | null = null;
+    for await (const chunk of openaiChunks(req, req.messages)) {
+        const choice = chunk.choices?.[0];
+        if (choice?.delta?.content) req.onText(choice.delta.content);
+        if (choice?.finish_reason) stopReason = choice.finish_reason;
+    }
     return { stopReason };
+}
+
+async function turnOpenAI(req: TurnRequest): Promise<TurnResult> {
+    const messages = req.messages.flatMap((m): unknown[] =>
+        m.role === 'turn'
+            ? [m.raw]
+            : m.role === 'results'
+              ? m.results.map((r) => ({ role: 'tool', tool_call_id: r.id, content: r.content }))
+              : [m],
+    );
+    const tools = req.tools.map((t) => ({
+        type: 'function',
+        function: { name: t.name, description: t.description, parameters: t.schema },
+    }));
+
+    let text = '';
+    let finish: string | null = null;
+    const partial: { id: string; name: string; args: string }[] = [];
+    for await (const chunk of openaiChunks(req, messages, tools)) {
+        const choice = chunk.choices?.[0];
+        if (choice?.finish_reason) finish = choice.finish_reason;
+        if (choice?.delta?.content) {
+            text += choice.delta.content;
+            req.onText(choice.delta.content);
+        }
+        for (const t of choice?.delta?.tool_calls ?? []) {
+            const slot = (partial[t.index ?? 0] ??= { id: '', name: '', args: '' });
+            if (t.id) slot.id = t.id;
+            if (t.function?.name) slot.name = t.function.name;
+            slot.args += t.function?.arguments ?? '';
+        }
+    }
+    const made = partial.filter((p) => p?.name);
+    // Some servers leave ids out, and results are matched by id.
+    for (const p of made) p.id ||= `call_${crypto.randomUUID()}`;
+    const calls = made.map((p) => {
+        try {
+            return { id: p.id, name: p.name, input: JSON.parse(p.args || '{}') as unknown };
+        } catch {
+            return { id: p.id, name: p.name, input: undefined };
+        }
+    });
+    const raw = {
+        role: 'assistant',
+        content: text || null,
+        ...(made.length && {
+            tool_calls: made.map((p) => ({
+                id: p.id,
+                type: 'function',
+                function: { name: p.name, arguments: p.args || '{}' },
+            })),
+        }),
+    };
+    const stop =
+        finish === 'length'
+            ? 'length'
+            : finish === 'content_filter'
+              ? 'refusal'
+              : calls.length
+                ? 'tools'
+                : 'end';
+    return { stop, calls, raw };
 }
 
 async function openaiModels(config: AiConfig): Promise<string[]> {
@@ -248,6 +441,12 @@ async function openaiModels(config: AiConfig): Promise<string[]> {
 export async function streamChat(req: StreamRequest): Promise<StreamResult> {
     await guardEndpoint(req.config);
     return req.config.provider === 'anthropic' ? streamAnthropic(req) : streamOpenAI(req);
+}
+
+/** One model turn with tools (the agent's loop lives in ai-agent.service.ts). */
+export async function streamTurn(req: TurnRequest): Promise<TurnResult> {
+    await guardEndpoint(req.config);
+    return req.config.provider === 'anthropic' ? turnAnthropic(req) : turnOpenAI(req);
 }
 
 export async function listModels(config: AiConfig): Promise<string[]> {

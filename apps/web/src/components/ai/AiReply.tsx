@@ -5,6 +5,7 @@ import { Brain, ClipboardPaste, Terminal } from 'lucide-react';
 
 import { CopyTextButton } from '@/components/common/CopyButton';
 import { Button } from '@/components/ui/button';
+import { AgentStep, type AnswerStep } from './AgentStep';
 import { displayUserText, visibleText, type AssistantMessage } from '@/lib/ai/useAssistant';
 
 /**
@@ -133,10 +134,14 @@ export function AiReplyText({
 export function AiMessageView({
     message,
     onInsert,
+    onAnswer,
 }: {
     message: AssistantMessage;
     onInsert?: (code: string) => void;
+    /** Answers a waiting agent step; without it, steps are only shown. */
+    onAnswer?: AnswerStep;
 }) {
+    if (message.step) return <AgentStep step={message.step} onAnswer={onAnswer} />;
     if (message.role === 'user') {
         const { text, hadScreen } = displayUserText(message.content);
         return (

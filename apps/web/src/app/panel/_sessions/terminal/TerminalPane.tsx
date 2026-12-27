@@ -141,6 +141,11 @@ export function TerminalPane({
     // channel open every couple of seconds is pure waste.
     const [showMetrics, setShowMetrics] = useState(false);
     const [showAi, setShowAi] = useState(false);
+    // Once opened it stays mounted: hiding it must not end what the agent,
+    // Claude Code or Codex is doing.
+    const [aiOpened, setAiOpened] = useState(false);
+    if (showAi && !aiOpened) setAiOpened(true);
+    const [aiWide, setAiWide] = useState(false);
     // Per-shell "read the recent output" functions, for Ask AI.
     const screenReaders = useRef(new Map<string, () => string>());
 
@@ -277,21 +282,6 @@ export function TerminalPane({
     const metricsPolling = showMetrics && visible;
     const connectionFailed =
         session.status === 'error' || (!session.token && session.status !== 'connecting');
-
-    const askAi = showAi ? (
-        <AskAiPanel
-            serverId={session.serverId}
-            serverName={session.serverName}
-            readScreen={() => screenReaders.current.get(activeShellId)?.() ?? ''}
-            // Pasted, never run: the user reads it and presses Enter.
-            // One line, control characters removed: pasted, never run.
-            onInsert={(code) => keyHandlers.current.get(activeShellId)?.(pasteSafe(code))}
-            onClose={() => {
-                setShowAi(false);
-                nudgeResize();
-            }}
-        />
-    ) : null;
 
     return (
         <div
@@ -543,15 +533,30 @@ export function TerminalPane({
                     </>
                 )}
 
-                {showAi && session.type === 'remote' && (
-                    <>
-                        <div className="hidden md:flex w-80 lg:w-96 shrink-0 flex-col border-l border-border overflow-hidden">
-                            {askAi}
-                        </div>
-                        <div className="absolute inset-0 z-20 overflow-hidden border-t border-border md:hidden">
-                            {askAi}
-                        </div>
-                    </>
+                {aiOpened && session.type === 'remote' && (
+                    <div
+                        className={`absolute inset-0 z-20 flex-col overflow-hidden border-t border-border md:static md:z-auto md:shrink-0 md:border-l md:border-t-0 ${
+                            showAi ? 'flex' : 'hidden'
+                        } ${aiWide ? 'md:w-[48%]' : 'md:w-80 lg:w-[26rem]'}`}
+                    >
+                        <AskAiPanel
+                            serverId={session.serverId}
+                            serverName={session.serverName}
+                            readScreen={() => screenReaders.current.get(activeShellId)?.() ?? ''}
+                            // One line, control characters removed: pasted, never run.
+                            onInsert={(code) =>
+                                keyHandlers.current.get(activeShellId)?.(pasteSafe(code))
+                            }
+                            onWide={(wide) => {
+                                setAiWide(wide);
+                                nudgeResize();
+                            }}
+                            onClose={() => {
+                                setShowAi(false);
+                                nudgeResize();
+                            }}
+                        />
+                    </div>
                 )}
 
                 {showMetrics && session.type !== 'local' && (

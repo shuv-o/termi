@@ -29,7 +29,8 @@ export type SealedModel =
     | 'AiSettings'
     | 'AiConversation'
     | 'AiMessage'
-    | 'AiMemory';
+    | 'AiMemory'
+    | 'AiAgentStep';
 
 export function fieldAad(model: SealedModel, field: string, ownerId: string): string {
     if (!ownerId) throw new Error(`Missing owner for ${model}.${field}`);

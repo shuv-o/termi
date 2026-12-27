@@ -184,6 +184,7 @@ export type AiConversationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AiConversation"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   messages?: Prisma.AiMessageListRelationFilter
+  runs?: Prisma.AiAgentRunListRelationFilter
 }
 
 export type AiConversationOrderByWithRelationInput = {
@@ -194,6 +195,7 @@ export type AiConversationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   messages?: Prisma.AiMessageOrderByRelationAggregateInput
+  runs?: Prisma.AiAgentRunOrderByRelationAggregateInput
 }
 
 export type AiConversationWhereUniqueInput = Prisma.AtLeast<{
@@ -207,6 +209,7 @@ export type AiConversationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"AiConversation"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   messages?: Prisma.AiMessageListRelationFilter
+  runs?: Prisma.AiAgentRunListRelationFilter
 }, "id">
 
 export type AiConversationOrderByWithAggregationInput = {
@@ -238,6 +241,7 @@ export type AiConversationCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAiConversationsInput
   messages?: Prisma.AiMessageCreateNestedManyWithoutConversationInput
+  runs?: Prisma.AiAgentRunCreateNestedManyWithoutConversationInput
 }
 
 export type AiConversationUncheckedCreateInput = {
@@ -247,6 +251,7 @@ export type AiConversationUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutConversationInput
+  runs?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type AiConversationUpdateInput = {
@@ -256,6 +261,7 @@ export type AiConversationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAiConversationsNestedInput
   messages?: Prisma.AiMessageUpdateManyWithoutConversationNestedInput
+  runs?: Prisma.AiAgentRunUpdateManyWithoutConversationNestedInput
 }
 
 export type AiConversationUncheckedUpdateInput = {
@@ -265,6 +271,7 @@ export type AiConversationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.AiMessageUncheckedUpdateManyWithoutConversationNestedInput
+  runs?: Prisma.AiAgentRunUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type AiConversationCreateManyInput = {
@@ -385,12 +392,27 @@ export type AiConversationUpdateOneRequiredWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AiConversationUpdateToOneWithWhereWithoutMessagesInput, Prisma.AiConversationUpdateWithoutMessagesInput>, Prisma.AiConversationUncheckedUpdateWithoutMessagesInput>
 }
 
+export type AiConversationCreateNestedOneWithoutRunsInput = {
+  create?: Prisma.XOR<Prisma.AiConversationCreateWithoutRunsInput, Prisma.AiConversationUncheckedCreateWithoutRunsInput>
+  connectOrCreate?: Prisma.AiConversationCreateOrConnectWithoutRunsInput
+  connect?: Prisma.AiConversationWhereUniqueInput
+}
+
+export type AiConversationUpdateOneRequiredWithoutRunsNestedInput = {
+  create?: Prisma.XOR<Prisma.AiConversationCreateWithoutRunsInput, Prisma.AiConversationUncheckedCreateWithoutRunsInput>
+  connectOrCreate?: Prisma.AiConversationCreateOrConnectWithoutRunsInput
+  upsert?: Prisma.AiConversationUpsertWithoutRunsInput
+  connect?: Prisma.AiConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AiConversationUpdateToOneWithWhereWithoutRunsInput, Prisma.AiConversationUpdateWithoutRunsInput>, Prisma.AiConversationUncheckedUpdateWithoutRunsInput>
+}
+
 export type AiConversationCreateWithoutUserInput = {
   id?: string
   title: string
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.AiMessageCreateNestedManyWithoutConversationInput
+  runs?: Prisma.AiAgentRunCreateNestedManyWithoutConversationInput
 }
 
 export type AiConversationUncheckedCreateWithoutUserInput = {
@@ -399,6 +421,7 @@ export type AiConversationUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutConversationInput
+  runs?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type AiConversationCreateOrConnectWithoutUserInput = {
@@ -444,6 +467,7 @@ export type AiConversationCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAiConversationsInput
+  runs?: Prisma.AiAgentRunCreateNestedManyWithoutConversationInput
 }
 
 export type AiConversationUncheckedCreateWithoutMessagesInput = {
@@ -452,6 +476,7 @@ export type AiConversationUncheckedCreateWithoutMessagesInput = {
   title: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  runs?: Prisma.AiAgentRunUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type AiConversationCreateOrConnectWithoutMessagesInput = {
@@ -476,6 +501,7 @@ export type AiConversationUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAiConversationsNestedInput
+  runs?: Prisma.AiAgentRunUpdateManyWithoutConversationNestedInput
 }
 
 export type AiConversationUncheckedUpdateWithoutMessagesInput = {
@@ -484,6 +510,59 @@ export type AiConversationUncheckedUpdateWithoutMessagesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  runs?: Prisma.AiAgentRunUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type AiConversationCreateWithoutRunsInput = {
+  id?: string
+  title: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutAiConversationsInput
+  messages?: Prisma.AiMessageCreateNestedManyWithoutConversationInput
+}
+
+export type AiConversationUncheckedCreateWithoutRunsInput = {
+  id?: string
+  userId: string
+  title: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type AiConversationCreateOrConnectWithoutRunsInput = {
+  where: Prisma.AiConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.AiConversationCreateWithoutRunsInput, Prisma.AiConversationUncheckedCreateWithoutRunsInput>
+}
+
+export type AiConversationUpsertWithoutRunsInput = {
+  update: Prisma.XOR<Prisma.AiConversationUpdateWithoutRunsInput, Prisma.AiConversationUncheckedUpdateWithoutRunsInput>
+  create: Prisma.XOR<Prisma.AiConversationCreateWithoutRunsInput, Prisma.AiConversationUncheckedCreateWithoutRunsInput>
+  where?: Prisma.AiConversationWhereInput
+}
+
+export type AiConversationUpdateToOneWithWhereWithoutRunsInput = {
+  where?: Prisma.AiConversationWhereInput
+  data: Prisma.XOR<Prisma.AiConversationUpdateWithoutRunsInput, Prisma.AiConversationUncheckedUpdateWithoutRunsInput>
+}
+
+export type AiConversationUpdateWithoutRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutAiConversationsNestedInput
+  messages?: Prisma.AiMessageUpdateManyWithoutConversationNestedInput
+}
+
+export type AiConversationUncheckedUpdateWithoutRunsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.AiMessageUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type AiConversationCreateManyUserInput = {
@@ -499,6 +578,7 @@ export type AiConversationUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.AiMessageUpdateManyWithoutConversationNestedInput
+  runs?: Prisma.AiAgentRunUpdateManyWithoutConversationNestedInput
 }
 
 export type AiConversationUncheckedUpdateWithoutUserInput = {
@@ -507,6 +587,7 @@ export type AiConversationUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.AiMessageUncheckedUpdateManyWithoutConversationNestedInput
+  runs?: Prisma.AiAgentRunUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type AiConversationUncheckedUpdateManyWithoutUserInput = {
@@ -523,10 +604,12 @@ export type AiConversationUncheckedUpdateManyWithoutUserInput = {
 
 export type AiConversationCountOutputType = {
   messages: number
+  runs: number
 }
 
 export type AiConversationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | AiConversationCountOutputTypeCountMessagesArgs
+  runs?: boolean | AiConversationCountOutputTypeCountRunsArgs
 }
 
 /**
@@ -546,6 +629,13 @@ export type AiConversationCountOutputTypeCountMessagesArgs<ExtArgs extends runti
   where?: Prisma.AiMessageWhereInput
 }
 
+/**
+ * AiConversationCountOutputType without action
+ */
+export type AiConversationCountOutputTypeCountRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiAgentRunWhereInput
+}
+
 
 export type AiConversationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -555,6 +645,7 @@ export type AiConversationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.AiConversation$messagesArgs<ExtArgs>
+  runs?: boolean | Prisma.AiConversation$runsArgs<ExtArgs>
   _count?: boolean | Prisma.AiConversationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["aiConversation"]>
 
@@ -588,6 +679,7 @@ export type AiConversationOmit<ExtArgs extends runtime.Types.Extensions.Internal
 export type AiConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.AiConversation$messagesArgs<ExtArgs>
+  runs?: boolean | Prisma.AiConversation$runsArgs<ExtArgs>
   _count?: boolean | Prisma.AiConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AiConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -602,6 +694,7 @@ export type $AiConversationPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     messages: Prisma.$AiMessagePayload<ExtArgs>[]
+    runs: Prisma.$AiAgentRunPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1005,6 +1098,7 @@ export interface Prisma__AiConversationClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.AiConversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiConversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  runs<T extends Prisma.AiConversation$runsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiConversation$runsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAgentRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1461,6 +1555,30 @@ export type AiConversation$messagesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AiMessageScalarFieldEnum | Prisma.AiMessageScalarFieldEnum[]
+}
+
+/**
+ * AiConversation.runs
+ */
+export type AiConversation$runsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiAgentRun
+   */
+  select?: Prisma.AiAgentRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiAgentRun
+   */
+  omit?: Prisma.AiAgentRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiAgentRunInclude<ExtArgs> | null
+  where?: Prisma.AiAgentRunWhereInput
+  orderBy?: Prisma.AiAgentRunOrderByWithRelationInput | Prisma.AiAgentRunOrderByWithRelationInput[]
+  cursor?: Prisma.AiAgentRunWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiAgentRunScalarFieldEnum | Prisma.AiAgentRunScalarFieldEnum[]
 }
 
 /**
