@@ -1,4 +1,4 @@
-FROM node:24.22.1-slim AS deps
+FROM node:24.22.3 AS deps
 RUN apt-get update && apt-get install -y --no-install-recommends openssl openssh-client python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 

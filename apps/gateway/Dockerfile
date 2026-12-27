@@ -1,7 +1,7 @@
 # Termi Gateway image (build context: apps/gateway)
 
 # Stage 1: Build
-FROM node:25-bookworm-slim AS builder
+FROM node:26-bookworm-slim AS builder
 WORKDIR /app
 
 # node-pty requires native build tools
