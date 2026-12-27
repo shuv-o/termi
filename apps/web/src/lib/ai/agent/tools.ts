@@ -111,7 +111,8 @@ export type StepContent = { reason: string } & (
           kind: 'plan';
           summary: string;
           steps: string[];
-          commands: { command: string; level: Level }[];
+          /** `key`: planHash of the command as approved; the stored text is redacted. */
+          commands: { command: string; level: Level; key?: string }[];
       }
     | { kind: 'command'; command: string; why: string }
     | { kind: 'file'; path: string; content: string; why: string }

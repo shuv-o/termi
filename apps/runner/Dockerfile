@@ -17,8 +17,9 @@ FROM node:24-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-# nftables: network rules. util-linux (setpriv) is part of the base.
-RUN apt-get update && apt-get install -y --no-install-recommends nftables ca-certificates \
+# nftables: network rules. tini: collects what ended programs leave behind.
+# util-linux (setpriv) is part of the base.
+RUN apt-get update && apt-get install -y --no-install-recommends nftables tini ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
 ARG CLAUDE_CODE_VERSION=latest
@@ -38,4 +39,5 @@ EXPOSE 22082
 
 # Starts as root to give each person their own Linux user and to set the
 # network rules; the programs themselves never run as root.
+ENTRYPOINT ["tini", "--"]
 CMD ["node", "dist/index.js"]

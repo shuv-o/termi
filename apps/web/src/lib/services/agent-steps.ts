@@ -5,11 +5,11 @@
  * hold whoever is asking. What may run is decided here, never by the model.
  */
 
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { setTimeout as sleep } from 'timers/promises';
 import { prisma } from '@/lib/db';
 import { openField, sealField } from '@/lib/crypto';
-import { classify, type Level } from '@/lib/ai/agent/commands';
+import { classify, planKey, type Level } from '@/lib/ai/agent/commands';
 import {
     inputs,
     outputBlock,
@@ -83,6 +83,10 @@ export interface ToolOutcome {
 }
 export const failed = (content: string): ToolOutcome => ({ content, isError: true });
 
+/** Recognises a plan's command later, whatever redaction did to its stored text. */
+export const planHash = (command: string) =>
+    createHash('sha256').update(planKey(command)).digest('hex');
+
 /** What the user already agreed to for ordinary changes on this server. */
 export interface Approvals {
     plan(commands: string[]): void;
@@ -133,7 +137,11 @@ export class StepRunner {
     }
 
     private async plan(p: { summary: string; steps: string[]; commands: string[] }) {
-        const commands = p.commands.map((command) => ({ command, level: classify(command).level }));
+        const commands = p.commands.map((command) => ({
+            command,
+            level: classify(command).level,
+            key: planHash(command),
+        }));
         const step = await this.begin(
             { kind: 'plan', ...p, commands, reason: '' },
             'change',

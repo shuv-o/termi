@@ -13,7 +13,6 @@
 
 import { createHash, randomBytes } from 'crypto';
 import { prisma } from '@/lib/db';
-import { planKey } from '@/lib/ai/agent/commands';
 import { TOOLS, type StepContent, type StepView } from '@/lib/ai/agent/tools';
 import { CLI_TOOL_IDS, CLI_TOOLS, type CliToolId } from '@/lib/ai/cli-tools';
 import { WORK_RULES } from '@/lib/ai/prompt';
@@ -22,6 +21,7 @@ import {
     failed,
     mayContinue,
     openStep,
+    planHash,
     StepRunner,
     Stopped,
     type Approvals,
@@ -243,8 +243,8 @@ async function findServer(s: CliSession, wanted: unknown) {
 
 /**
  * Approvals of a session, read from its stored steps: calls are separate
- * requests, maybe to separate web servers. A plan's command with a secret in
- * it was stored redacted, so it doesn't match and is asked again.
+ * requests, maybe to separate web servers. Compared by hash: a plan's text is
+ * stored redacted, and a password that is an ordinary word would blank it.
  */
 function approvalsFor(s: CliSession, serverId: string): Approvals {
     return {
@@ -255,14 +255,12 @@ function approvalsFor(s: CliSession, serverId: string): Approvals {
                 where: { runId: s.runId, serverId, kind: 'plan', status: 'done' },
                 select: { content: true },
             });
-            const key = planKey(command);
+            const key = planHash(command);
             return plans.some((p) => {
                 const content = openStep(p.content, 'content', s.userId);
                 if (!content) return false;
                 const plan = JSON.parse(content) as StepContent;
-                return (
-                    plan.kind === 'plan' && plan.commands.some((c) => planKey(c.command) === key)
-                );
+                return plan.kind === 'plan' && plan.commands.some((c) => c.key === key);
             });
         },
     };

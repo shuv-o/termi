@@ -96,7 +96,8 @@ const denied = (what, script) => {
 denied("can't open another person's folder", `ls ${home(B)}`);
 denied("can't list who is there", 'ls /data/homes');
 denied("can't read the list of users", 'cat /data/users.json');
-denied("can't read the service's secret", 'cat /proc/1/environ');
+const environs = as(A, 'cat /proc/[0-9]*/environ 2>/dev/null; id -u').stdout;
+check("can't read the service's secret", environs.includes(String(A)) && !environs.includes(process.env.SECRET));
 const pidOfB = /Pid:\t(\d+)/.exec(ps.split('Name:').find((x) => x.includes(`Uid:\t${B}\t`)) ?? '')?.[1];
 check("the other person's program is found", !!pidOfB);
 denied("can't end another person's program", `kill -9 ${pidOfB}`);
@@ -124,7 +125,8 @@ a.ws.close();
 b.ws.close();
 await new Promise((r) => setTimeout(r, 8000));
 const left = execFileSync('sh', ['-c', 'cat /proc/[0-9]*/status']).toString();
-check('nothing is left running', !new RegExp(`Uid:\\t(${A}|${B})\\t`).test(left));
+const theirs = left.split('Name:').filter((x) => new RegExp(`Uid:\\t(${A}|${B})\\t`).test(x));
+check('nothing is left running', !theirs.length, theirs.map((x) => x.split('\n').slice(0, 3).join(' ')).join('; '));
 console.log(bad ? `${bad} failed` : 'All good');
 process.exit(bad ? 1 : 0);
 JS
