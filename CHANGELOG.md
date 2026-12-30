@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
-**Upgrading:** two new database migrations (applied when the web image starts). Update the web app and the gateway together. Claude Code and Codex are off until you add the runner (README, "Claude Code and Codex"). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat`; it sends something at least every 15 seconds.
+**Upgrading:** two new database migrations (applied when the web image starts). Update the web app and the gateway together. Claude Code and Codex are off until you add the runner ([docs/RUNNER.md](docs/RUNNER.md)). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat`; it sends something at least every 15 seconds.
 
 ### Added
 
@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- The Docker setup steps left out `POSTGRES_USER` and `POSTGRES_PASSWORD`, so a new install could not start. The README and `.env.example` now have them, and the development setup names the right gateway address.
 - A connection test result no longer stays on screen after you change the username, password or key it was for.
 
 ---

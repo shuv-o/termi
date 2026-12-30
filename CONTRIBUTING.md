@@ -48,8 +48,12 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 - **Node.js** 22+ (`node --version`)
 - **npm** 10+ (comes with Node.js)
-- **PostgreSQL** 15+ — or start one with `docker compose up -d postgres`
-- **Docker** — optional, but recommended for RDP/VNC testing with guacd
+- **PostgreSQL** 15+, for example in Docker (the one in the compose files can't be reached from outside them):
+    ```bash
+    docker run -d --name termi-db -p 127.0.0.1:5432:5432 \
+      -e POSTGRES_USER=termi -e POSTGRES_PASSWORD=termi postgres:17-alpine
+    ```
+- **Docker** — optional otherwise; needed for RDP/VNC and the security tests
 
 ### Steps
 
@@ -61,15 +65,19 @@ npm install
 cp .env.example .env
 
 # 3. Edit .env — at minimum set:
-#    DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
-#    SESSION_SECRET, ENCRYPTION_KEY, GATEWAY_JWT_SECRET
-#    NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22080/gateway
+#    DB_HOST=localhost, DB_USER, DB_PASSWORD, DB_NAME (all three termi with the
+#    command above)
+#    SESSION_SECRET, ENCRYPTION_KEY, GATEWAY_JWT_SECRET (openssl rand -base64 32)
+#    NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22081
 #    NEXT_PUBLIC_APP_URL=http://localhost:22080
 
-# 4. Push the database schema (dev only — no migration)
+# 4. Database commands read apps/web/.env, so copy it there (again after changes)
+cp .env apps/web/.env
+
+# 5. Push the database schema (dev only — no migration)
 npm run db:push
 
-# 5. Start both services
+# 6. Start both services
 npm run dev:all
 # → Web:     http://localhost:22080
 # → Gateway: ws://localhost:22081
@@ -80,7 +88,7 @@ npm run dev:all
 ```bash
 npm run check            # lint + type-check + unit tests: run this before a PR
 npm run lint             # ESLint across all workspaces
-npm run typecheck        # tsc --noEmit for web and gateway
+npm run typecheck        # tsc --noEmit in every app
 npm test                 # Unit tests (Vitest, single run)
 npm run test:watch --workspace=apps/web   # Unit tests in watch mode
 npm run test:security    # Security end-to-end suite (needs Docker)
@@ -94,7 +102,7 @@ npm run db:migrate       # Create and apply a new migration
 
 ```bash
 # Start guacd (on Apple Silicon, add --platform linux/arm64)
-docker run -d -p 4822:4822 --name termi-guacd guacamole/guacd: 1.6.0
+docker run -d -p 4822:4822 --name termi-guacd guacamole/guacd:1.6.0
 ```
 
 Then add an RDP or VNC server in the dashboard.
@@ -132,8 +140,10 @@ termi/
 │   ├── handlers/               # SSH, SCP, Guacamole, Telnet, local PTY, tunnels
 │   ├── sessions/               # Persistent sessions, guests, recording, limits, access checks
 │   └── auth/                   # JWE token validation, host keys
+├── apps/runner/                # Optional: Claude Code and Codex, kept apart per user (docs/RUNNER.md)
 ├── apps/electron/              # Desktop app: main process, preload, tunnels, auto-update
-└── apps/mobile/                # Capacitor shell around the hosted web app
+├── apps/mobile/                # Capacitor shell around the hosted web app (docs/MOBILE.md)
+└── docs/                       # Guides that are too long for the README
 ```
 
 Where new code goes:
@@ -151,7 +161,7 @@ Key conventions:
 - **API routes** use helpers from `@/lib/api` (`validateBody`, `successResponse`, `errorResponse`)
 - **Credentials** are always encrypted via `encryptCredentials` / `decryptCredentials` — never stored in plaintext
 - **User-supplied hosts** must be validated with `validateHost()` from `@/lib/security/ssrf`
-- **Gateway imports** must use `.js` extensions (pure ESM)
+- **Gateway and runner imports** must use `.js` extensions (pure ESM)
 - **Prisma client** is at `@/app/generated/prisma/client` — always import from there
 
 ---
@@ -178,9 +188,7 @@ Key conventions:
 3. **Run the checks** before pushing:
 
     ```bash
-    npm run lint            # Must pass
-    npm test                # Must pass
-    npx tsc --noEmit        # Run in apps/web and apps/gateway
+    npm run check           # Lint, types and unit tests: must pass
     ```
 
 4. **Push** your branch and open a Pull Request.
@@ -203,7 +211,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 feat(ssh): add keep-alive interval configuration
 fix(guacamole): handle empty password correctly
 docs: update RDP setup instructions
-chore: upgrade Next.js to 15.3.0
+chore: upgrade Next.js
 security: validate host before SSRF in /api/servers/test
 ```
 
@@ -229,17 +237,17 @@ Pull requests are reviewed by maintainers. We aim to provide feedback within a f
 
 Termi uses SemVer tags and GitHub Releases.
 
-1. Ensure `CHANGELOG.md` has a section for the version (for example, `## [1.0.5]`).
+1. Ensure `CHANGELOG.md` has a section for the version (for example, `## [1.3.0]`).
 2. Ensure the repo is in a releasable state (CI passing on `main`).
-3. Bump the version in the root `package.json`. **It must match the tag exactly**, or electron-updater ignores the release and desktop apps never see it.
+3. Bump the version in the root `package.json`. **It must match the tag exactly**, or electron-updater ignores the release and desktop apps never see it. Set the same version in `apps/gateway/package.json` and `apps/runner/package.json`; CI checks that they agree.
     ```bash
-    npm version 1.0.5 --no-git-tag-version
-    git commit -am "release: v1.0.5"
+    npm version 1.3.0 --no-git-tag-version --workspaces=false
+    git commit -am "release: v1.3.0"
     ```
 4. Create and push the tag. Push it by name — `--tags` pushes every local tag, which can resurrect ones deleted from the remote:
     ```bash
-    git tag v1.0.5
-    git push origin main v1.0.5
+    git tag v1.3.0
+    git push origin main v1.3.0
     ```
 5. Two workflows fire on the tag:
     - `release.yml` publishes the release, using the matching changelog section as release notes.

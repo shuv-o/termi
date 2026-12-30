@@ -2,7 +2,7 @@
 #
 # Contains Claude Code and Codex as their makers publish them. Termi doesn't
 # publish this image: whoever runs Termi builds it, under their own agreement
-# with Anthropic and OpenAI (see README, "Claude Code and Codex").
+# with Anthropic and OpenAI (see docs/RUNNER.md).
 
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app

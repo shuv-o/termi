@@ -58,7 +58,7 @@ The AAD binds each ciphertext to its own field and record, so a value copied int
 
 Decryption happens only in memory, during an active request, and the plaintext is never logged or persisted.
 
-**What this protects against, and what it does not.** A database dump on its own reveals no credentials. A database dump *together with* `ENCRYPTION_KEY` reveals all of them, so keep the key out of database backups and away from anyone with database access.
+**What this protects against, and what it does not.** A database dump on its own reveals no credentials. A database dump _together with_ `ENCRYPTION_KEY` reveals all of them, so keep the key out of database backups and away from anyone with database access.
 
 ### Password Hashing (scrypt)
 
@@ -87,10 +87,19 @@ The assistant is optional: nothing is sent anywhere until the deployment (`AI_*`
 - **Secrets are removed on the server before anything is sent or stored.** Every password, private key and passphrase Termi holds for the user (servers and saved logins), their AI key and this server's own secrets are removed wherever they appear; pattern rules also remove private-key blocks, credentials in URLs, `password=…`-style values, password flags on common commands, bearer tokens, shadow hashes and well-known token formats. The redacted text is what the provider receives and what history keeps.
 - **Server context is names only:** name, protocol, group and tags. Never addresses, usernames, notes or credentials.
 - **Terminal output is marked as data**, and the instructions tell the model to treat it as such, so text on screen can't instruct the assistant.
-- **Read-only:** suggested commands are pasted into the terminal as a single line with control characters removed, never with Enter; multi-line scripts can only be copied.
+- **In a conversation it runs nothing:** suggested commands are pasted into the terminal as a single line with control characters removed, never with Enter; multi-line scripts can only be copied.
 - **Keys:** a user's API key is stored encrypted (bound to its owner) and never returned to the browser; the deployment key never leaves the server.
 - **Custom endpoints** go through the same host check as servers (private networks only with `ALLOW_PRIVATE_NETWORKS`, cloud metadata never), are re-checked before each request, and redirects are not followed.
 - **History and memory** are encrypted per user, readable only by their owner, and can be deleted from Settings. A remembered "fact" that contained a secret is dropped.
+
+### AI that works on servers
+
+An SSH server's owner can let the assistant, or Claude Code and Codex, work on it. It is off for every server until they turn it on.
+
+- **Termi's server decides what may run, not the model.** Commands on a fixed list that only look run at once. Ordinary changes need an approved plan or the user's answer. Deletes, `sudo`, every file write and anything Termi doesn't fully recognise always ask.
+- **What is approved is what runs:** the user sees the exact command, also where stored copies have secrets removed.
+- **Access is checked before every command** and every few seconds while one runs. Signing out, locking the app, turning the server off or pressing Stop ends it. Every command is in the audit log.
+- **Claude Code and Codex** run in an optional container of their own that holds no Termi keys and no server logins. Each user has their own Linux user, private folder, network rules and limits there. The operator can technically read the sign-ins kept in it. See [docs/RUNNER.md](docs/RUNNER.md).
 
 ---
 
@@ -98,28 +107,29 @@ The assistant is optional: nothing is sent anywhere until the deployment (`AI_*`
 
 ### In Scope
 
-| Threat                      | Mitigation                                            |
-| --------------------------- | ----------------------------------------------------- |
-| Database exfiltration       | AES-256-GCM encryption at rest (key kept outside DB)  |
-| Database tampering          | Each ciphertext bound (AAD) to its field and owner    |
-| Man-in-the-middle to servers | SSH host keys pinned on first use, checked every time |
-| Revoked or stolen sign-in   | Open connections closed when access ends (≤30 s)      |
+| Threat                        | Mitigation                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| Database exfiltration         | AES-256-GCM encryption at rest (key kept outside DB)                         |
+| Database tampering            | Each ciphertext bound (AAD) to its field and owner                           |
+| Man-in-the-middle to servers  | SSH host keys pinned on first use, checked every time                        |
+| Revoked or stolen sign-in     | Open connections closed when access ends (≤30 s)                             |
 | Stolen cookie in desktop mode | Device setup needs a fresh password/passkey; tokens sealed to the device key |
-| Secrets in images           | No secret build arguments; settings read at runtime   |
-| Credential theft in transit | TLS (configured via reverse proxy)                    |
-| SSRF attacks                | `validateHost()` blocks private/loopback ranges       |
-| Brute-force login           | Rate limiting on auth endpoints                       |
-| Session hijacking           | HttpOnly, SameSite=Strict cookies; session revocation |
-| XSS                         | CSP with nonces; React's built-in escaping            |
-| Clickjacking                | `X-Frame-Options: DENY`                               |
-| CSRF                        | SameSite cookies; CORS origin validation              |
+| Secrets in images             | No secret build arguments; settings read at runtime                          |
+| Credential theft in transit   | TLS (configured via reverse proxy)                                           |
+| SSRF attacks                  | `validateHost()` blocks private/loopback ranges                              |
+| Brute-force login             | Rate limiting on auth endpoints                                              |
+| Session hijacking             | HttpOnly, SameSite=Strict cookies; session revocation                        |
+| XSS                           | CSP with nonces; React's built-in escaping                                   |
+| Clickjacking                  | `X-Frame-Options: DENY`                                                      |
+| AI misled by text on a server | Commands checked by Termi's server; changes need the user's approval         |
+| CSRF                          | SameSite cookies; CORS origin validation                                     |
 
 ### Out of Scope / Assumptions
 
 - **Physical access** to the host running Termi
 - **Compromise of the host OS** or container runtime
 - **Weak secrets** — you are responsible for generating strong `SESSION_SECRET`, `ENCRYPTION_KEY`, and `GATEWAY_JWT_SECRET` values
-- **Upstream dependencies** — we rely on well-maintained libraries (ssh2, jose, argon2, etc.) but cannot guarantee their security
+- **Upstream dependencies** — we rely on well-maintained libraries (ssh2, jose, iron-session, etc.) but cannot guarantee their security
 
 ---
 
@@ -140,6 +150,7 @@ Before exposing Termi to the internet, ensure:
 - [ ] You have enabled 2FA or a passkey on your Termi account (consider "Passkey only" in Settings → Passkeys)
 - [ ] Secrets are given to containers at runtime (environment or secret files), never as Docker build arguments
 - [ ] The gateway can reach the web app (`WEB_INTERNAL_URL`), so removed access closes open connections
+- [ ] Claude Code and Codex are offered (`AI_CLI_TOOLS`) only if you trust everyone who can sign up, and the runner has no public port
 - [ ] You are running a recent version, and you verify image signatures (below)
 
 ### Least-privilege database role

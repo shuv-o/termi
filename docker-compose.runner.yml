@@ -1,5 +1,5 @@
-# Claude Code and Codex for Termi's side panel (optional; see README, "Claude
-# Code and Codex"). Add it to either compose file:
+# Claude Code and Codex for Termi's side panel (optional). Read
+# docs/RUNNER.md first. Add it to either compose file:
 #
 #   docker compose -f docker-compose.yml -f docker-compose.runner.yml up -d --build
 #

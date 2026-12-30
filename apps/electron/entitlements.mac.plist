@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
     <!-- Required for the native macOS passkey bridge (electron-webauthn →
-         Apple AuthenticationServices). See apps/electron/PASSKEYS.md.
+         Apple AuthenticationServices). See docs/PASSKEYS.md.
 
          Replace TEAM_ID with your Apple Developer Team ID. The bundle id must
-         match "build.appId" in the root package.json. -->
+         match "appId" in electron-builder.yml. -->
     <key>com.apple.application-identifier</key>
     <string>TEAM_ID.run.termi</string>
 

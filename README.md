@@ -82,7 +82,7 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 ### 🔐 Security & Authentication
 
 - **AES-256-GCM** encryption for all stored server credentials
-- **scrypt** password hashing with secure parameters
+- **scrypt** password hashing
 - **TOTP-based 2FA** — works with Google Authenticator, Authy, and any TOTP app
 - **Passkey / WebAuthn** — passwordless login with hardware keys and biometrics
 - **Google OAuth** — "Sign in with Google" support
@@ -123,7 +123,7 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 
 - **Ask about your servers, errors and commands** in the Assistant page, or with **Ask AI** beside any terminal: explain what's on screen, find out why a command failed, or turn a request into a command. Suggested commands are pasted into the terminal, not run
 - **Let it do the work** on a server you own and turn it on for: "deploy the app in /srv/shop", "fix this error", "why is the disk full". It looks around, proposes a plan, runs it with live output, fixes what fails and checks the result. Commands that only look run by themselves; anything that changes something needs your approval, and deletes, `sudo`, file changes and anything Termi doesn't recognise always ask, showing the exact command. Termi enforces this, not the model. Stop it any time; every command is in the audit log
-- **Claude Code or Codex, with your own account**: pick either in the same side panel. They run on the Termi server, so nothing is installed on yours, and work on every server you turn on, under the same rules: looking runs by itself, changes wait for your answer. Each user signs in inside the program with their own account (Claude subscription or API key; for Codex, an OpenAI API key) and has their own private folder. Optional; see [Claude Code and Codex](#claude-code-and-codex)
+- **Claude Code or Codex, with your own account**: pick either in the same side panel. They run on the Termi server, so nothing is installed on yours, and work on every server you turn on, under the same rules: looking runs by itself, changes wait for your answer. Each user signs in inside the program with their own account (Claude subscription or API key; for Codex, an OpenAI API key) and has their own private folder. Optional; see [docs/RUNNER.md](docs/RUNNER.md)
 - **Anthropic, OpenAI, or your own model**: the deployment can offer one to everyone (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`), and each user can bring their own key, model and endpoint, including OpenAI-compatible servers such as vLLM, Ollama or LM Studio
 - **Secrets never leave**: every password, private key and passphrase Termi holds for you, plus anything that looks like a secret (keys in URLs, `password=…`, tokens), is removed before a message is sent or saved. The assistant knows your servers by name only, never their addresses or credentials
 - **Memory**: conversations are kept (encrypted), and the assistant remembers lasting facts about your setup; you can see, delete or turn off what it remembers
@@ -189,14 +189,14 @@ cd termi
 cp .env.example .env
 ```
 
-Open `.env` and set the required secrets (generate each with `openssl rand -base64 32`):
+Open `.env` and set these:
 
 ```dotenv
-DB_HOST=postgres          # set to your DB host (Docker service name or external host)
-DB_USER=termi
-DB_PASSWORD=<strong-password>
-DB_NAME=termi
+# The bundled database. Letters and digits only: openssl rand -hex 24
+POSTGRES_USER=termi
+POSTGRES_PASSWORD=<openssl rand -hex 24>
 
+# A different value for each
 SESSION_SECRET=<openssl rand -base64 32>
 ENCRYPTION_KEY=<openssl rand -base64 32>
 GATEWAY_JWT_SECRET=<openssl rand -base64 32>
@@ -209,9 +209,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:22080
 # 3. Start the stack (migrations and guacd for RDP/VNC are included)
 docker compose up -d
 
-# 4. Open Termi
-open http://localhost:22080
+# 4. Open http://localhost:22080 in your browser
 ```
+
+> The compose files use the bundled database and ignore the `DB_*` settings. They also pass on only the settings they list. To use another one from [Configuration](#️-configuration), such as `TRUSTED_PROXY` or `OIDC_ISSUER`, add it to that service's `environment` in a `docker-compose.override.yml` (loaded by itself with `docker-compose.yml`; name it with an extra `-f` otherwise).
 
 ### Deploy with Prebuilt Images
 
@@ -225,13 +226,13 @@ tagged release (`v*.*.*`) publishes multi-arch (amd64 + arm64) images to both
 | Web (`@termi/web`) | `shuvoo/termi-web`     | `ghcr.io/shuv-o/termi-web`     |
 | Gateway            | `shuvoo/termi-gateway` | `ghcr.io/shuv-o/termi-gateway` |
 
-Both are tagged `latest` and with the release version (e.g. `1.0.10`).
+Both are tagged `latest` and with the release version (e.g. `1.2.2`).
 
 ```bash
 git clone https://github.com/shuv-o/termi.git
 cd termi
 cp .env.example .env
-# edit .env — same required secrets as the "Deploy with Docker" section above
+# edit .env: the same settings as in "Deploy with Docker" above
 
 docker compose -f docker-compose.prebuilt.yml up -d
 ```
@@ -239,8 +240,8 @@ docker compose -f docker-compose.prebuilt.yml up -d
 To pull from GHCR instead of Docker Hub, or pin to a specific version, set in `.env`:
 
 ```dotenv
-TERMI_WEB_IMAGE=ghcr.io/shuv-o/termi-web:1.0.10
-TERMI_GATEWAY_IMAGE=ghcr.io/shuv-o/termi-gateway:1.0.10
+TERMI_WEB_IMAGE=ghcr.io/shuv-o/termi-web:1.2.2
+TERMI_GATEWAY_IMAGE=ghcr.io/shuv-o/termi-gateway:1.2.2
 ```
 
 The web image runs `prisma migrate deploy` automatically on first start —
@@ -255,26 +256,7 @@ no separate migration step needed.
 
 ### Claude Code and Codex
 
-Optional. A third service, the **runner**, holds Claude Code and Codex so that nothing has to be installed on your users' servers:
-
-```bash
-echo "AGENT_RUNNER_SECRET=$(openssl rand -base64 32)" >> .env
-docker compose -f docker-compose.yml -f docker-compose.runner.yml up -d --build
-```
-
-With another deploy tool, build `apps/runner/Dockerfile` (context `apps/runner`) and copy the settings of `docker-compose.runner.yml`:
-
-- **Runner:** `AGENT_RUNNER_SECRET`, `WEB_INTERNAL_URL` (the web app's private address), a permanent volume on `/data`, and the listed capabilities. It won't start without `NET_ADMIN`, because it needs it to close off your private network. Give it no public domain or port.
-- **Gateway:** `AGENT_RUNNER_URL` and the same `AGENT_RUNNER_SECRET`.
-- **Web app:** `AI_CLI_TOOLS=claude,codex`.
-
-What to know before you turn it on:
-
-- **Your agreement with Anthropic.** Offering Claude Code to others requires that you accept Anthropic's [Commercial Terms](https://www.anthropic.com/legal/commercial-terms), leave the program and its sign-in methods as they are, and let each user sign in and pay for themselves ([details](https://code.claude.com/docs/en/legal-and-compliance)). Termi is built to that; accepting the terms is up to you.
-- **Codex takes an API key only.** OpenAI's [sign-in terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) want ChatGPT plan sign-ins kept only where the user alone controls them, which a shared server isn't.
-- **You hold people's sign-ins.** Each user has their own Linux user and private folder in the runner, no way to the others or to your private network, and only web access (ports 80 and 443). Whoever has root on the host can still read the volume; protect it and its backups like passwords.
-- **Limits.** Each user gets 1.5 GB of memory and one processor core on average, all their sessions together (`RUNNER_USER_MEMORY_MB`, `RUNNER_USER_CPUS`). Over the memory limit, their biggest program ends; over the processor limit, their programs slow down. The whole runner stays under `RUNNER_MEMORY` (4 GB) and `RUNNER_CPUS` (no limit unless you set it). Disk space isn't limited per user, so keep an eye on the volume. Every Termi user can start a session.
-- **Versions** are those at build time. Rebuild the image to update, or pin `CLAUDE_CODE_VERSION` and `CODEX_VERSION`.
+Optional. Users can work with Claude Code or Codex in the side panel, with their own account. They run in a third service, the **runner**, so nothing is installed on the servers they work on. Read [docs/RUNNER.md](docs/RUNNER.md) before turning it on: it covers setup, limits, and what Anthropic's and OpenAI's terms ask of you.
 
 ---
 
@@ -326,7 +308,7 @@ chmod +x termi.AppImage
 ### Prerequisites
 
 - Node.js 22+
-- PostgreSQL 15+ (or use Docker Compose)
+- PostgreSQL 15+ ([one-line Docker command](CONTRIBUTING.md#prerequisites))
 
 ```bash
 # Install dependencies
@@ -334,7 +316,10 @@ npm install
 
 # Copy and configure env
 cp .env.example .env
-# Edit .env — set DATABASE_URL (or DB_HOST/USER/PASS/NAME) + secrets
+# Edit .env: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, the three secrets, and
+#   NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22081   (no reverse proxy in development)
+# Database commands read their own copy:
+cp .env apps/web/.env
 
 # Generate Prisma client
 npm run db:generate
@@ -376,6 +361,8 @@ npm run build:electron            # Package Electron app
 
 ### Required Variables
 
+With the bundled compose files, set `POSTGRES_USER` and `POSTGRES_PASSWORD` instead of the four `DB_*` values.
+
 | Variable                  | Description                                         |
 | ------------------------- | --------------------------------------------------- |
 | `DB_HOST`                 | PostgreSQL host                                     |
@@ -399,7 +386,7 @@ npm run build:electron            # Package Electron app
 | `AI_API_KEY`                       | —                     | The provider's API key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` also work) |
 | `AI_MODEL`                         | `claude-opus-5-5` for Anthropic | Any model name; required for OpenAI-compatible servers |
 | `AI_BASE_URL`                      | —                     | Custom endpoint, e.g. `http://vllm:8000/v1` |
-| `AI_CLI_TOOLS`                     | —                     | Web app: offer `claude`, `codex` or both in the side panel (needs the runner, below) |
+| `AI_CLI_TOOLS`                     | —                     | Web app: offer `claude`, `codex` or both in the side panel (needs [the runner](docs/RUNNER.md)) |
 | `AGENT_RUNNER_URL`                 | —                     | Gateway: where the runner is, e.g. `ws://runner:22082` |
 | `AGENT_RUNNER_SECRET`              | —                     | Gateway and runner: a secret only they share (≥32 chars) |
 | `SEARCH_INDEXING`                  | `on`                  | `off` keeps this instance out of search results (robots.txt, meta tags, X-Robots-Tag); the signed-in app is never indexed |
@@ -529,7 +516,8 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for gu
 - Help & support channels: [SUPPORT.md](SUPPORT.md)
 - Security policy: [SECURITY.md](SECURITY.md)
 - Release notes: [CHANGELOG.md](CHANGELOG.md)
-- Full documentation: [Wiki](https://github.com/shuv-o/termi/wiki)
+- Guides: [Claude Code and Codex](docs/RUNNER.md), [phones](docs/MOBILE.md), [passkeys in the desktop app](docs/PASSKEYS.md)
+- More documentation: [Wiki](https://github.com/shuv-o/termi/wiki)
 
 ---
 

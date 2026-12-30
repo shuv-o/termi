@@ -18,15 +18,13 @@ Closes #<!-- issue number, if applicable -->
 <!-- Describe the tests you ran and how to reproduce them. -->
 
 - [ ] I have tested this change manually
-- [ ] Existing tests pass (`npm test`)
+- [ ] Lint, types and unit tests pass (`npm run check`)
 - [ ] I have added new tests where applicable
 
 ## Checklist
 
-- [ ] My code follows the project's code style (`npm run lint` passes)
 - [ ] I have not committed any secrets or credentials
 - [ ] I have updated documentation if needed (README, `.env.example`, etc.)
-- [ ] My changes do not introduce new TypeScript errors (`tsc --noEmit`)
 - [ ] I have read [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 ## Screenshots (if applicable)
