@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - **Claude Code and Codex in the side panel.** Choose them instead of the assistant to use your own account. They run on the Termi server, in a new optional service (the runner), so nothing is installed on your servers, and one session can work on all the servers you turned on.
   - They work only through Termi, under the assistant's rules: looking runs by itself; changes wait for your answer on a card below the window; deletes, `sudo`, files and anything unusual always ask; everything is in the audit log. Their own command and file tools are off.
   - Everyone signs in inside the program with their own account and has their own Linux user and private folder there, with no way to other users, Termi's keys or the private network. Codex takes an OpenAI API key, not a ChatGPT plan, because of OpenAI's terms.
+  - Each user's sessions share a memory and processor limit (`RUNNER_USER_MEMORY_MB`, `RUNNER_USER_CPUS`), so one person can't slow it down for the others.
   - A reload or a lost connection returns to the same session. Signing out, locking the app or ending the session ends its access.
 
 ### Changed

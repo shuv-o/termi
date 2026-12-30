@@ -273,6 +273,7 @@ What to know before you turn it on:
 - **Your agreement with Anthropic.** Offering Claude Code to others requires that you accept Anthropic's [Commercial Terms](https://www.anthropic.com/legal/commercial-terms), leave the program and its sign-in methods as they are, and let each user sign in and pay for themselves ([details](https://code.claude.com/docs/en/legal-and-compliance)). Termi is built to that; accepting the terms is up to you.
 - **Codex takes an API key only.** OpenAI's [sign-in terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) want ChatGPT plan sign-ins kept only where the user alone controls them, which a shared server isn't.
 - **You hold people's sign-ins.** Each user has their own Linux user and private folder in the runner, no way to the others or to your private network, and only web access (ports 80 and 443). Whoever has root on the host can still read the volume; protect it and its backups like passwords.
+- **Limits.** Each user gets 1.5 GB of memory and one processor core on average, all their sessions together (`RUNNER_USER_MEMORY_MB`, `RUNNER_USER_CPUS`). Over the memory limit, their biggest program ends; over the processor limit, their programs slow down. The whole runner stays under `RUNNER_MEMORY` (4 GB) and `RUNNER_CPUS` (no limit unless you set it). Disk space isn't limited per user, so keep an eye on the volume. Every Termi user can start a session.
 - **Versions** are those at build time. Rebuild the image to update, or pin `CLAUDE_CODE_VERSION` and `CODEX_VERSION`.
 
 ---

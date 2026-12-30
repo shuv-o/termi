@@ -25,8 +25,9 @@ docker run -d --name "$NAME-web" --network "$NET" --entrypoint node "$IMAGE" -e 
     for (const p of [80, 22080]) require("http").createServer(h).listen(p);' >/dev/null
 
 # shellcheck disable=SC2086
-docker run -d --name "$NAME" --network "$NET" --read-only --tmpfs /tmp --tmpfs /run \
+docker run -d --name "$NAME" --network "$NET" --read-only --tmpfs /tmp:size=64m --tmpfs /run:size=16m \
     -v /data --security-opt no-new-privileges:true $CAPS \
+    -e RUNNER_USER_MEMORY_MB=1024 -e RUNNER_USER_CPUS=1 \
     -e AGENT_RUNNER_SECRET="$SECRET" -e WEB_INTERNAL_URL="http://$NAME-web:22080" "$IMAGE" >/dev/null
 
 for _ in $(seq 30); do
@@ -118,6 +119,17 @@ const relay = as(A, get('http://127.0.0.1:22083/mcp'));
 check('reaches Termi through the relay', relay.stdout.trim() === 'relayed', relay.stderr);
 const web = as(A, get('https://api.anthropic.com/', 15000));
 check('reaches the web', web.status === 0, web.stderr);
+
+// One person can't use everything up: 1 GB and one core, set above.
+const hog = as(A, `node -e 'const a=[];const t=setInterval(()=>{a.push(Buffer.alloc(50e6,1));if(a.length>50){console.log("got it");clearInterval(t)}},50)'`);
+check('too much memory ends the program', hog.status === 137 && !hog.stdout.includes('got it'), `${hog.status} ${hog.stdout}${hog.stderr}`);
+const spin = `node -e 'const e=Date.now()+12000;while(Date.now()<e);const u=process.cpuUsage();console.log((u.user+u.system)/1e6)'`;
+const spun = as(A, `${spin} & ${spin} & ${spin} & wait`);
+const seconds = spun.stdout.trim().split('\n').map(Number);
+const cores = seconds.reduce((x, y) => x + y, 0);
+console.log(`     3 busy programs used ${cores.toFixed(1)} s of processor time in 12 s`);
+check('too much processor time slows down', seconds.length === 3 && cores > 5 && cores < 21, spun.stdout + spun.stderr);
+check('their sessions go on', a.ws.readyState === 1 && b.ws.readyState === 1);
 
 // After the last session nothing of theirs keeps running.
 as(A, 'nohup sleep 600 >/dev/null 2>&1 &');

@@ -26,20 +26,28 @@ services:
       AGENT_RUNNER_SECRET: ${AGENT_RUNNER_SECRET:?Set AGENT_RUNNER_SECRET (openssl rand -base64 32)}
       WEB_INTERNAL_URL: http://web:22080
       RUNNER_MAX_SESSIONS: ${RUNNER_MAX_SESSIONS:-20}
+      # For each person, all their sessions together.
+      RUNNER_USER_MEMORY_MB: ${RUNNER_USER_MEMORY_MB:-1536}
+      RUNNER_USER_CPUS: ${RUNNER_USER_CPUS:-1}
     volumes:
       # People's sign-ins and histories. Treat backups of it like passwords.
       - runner-data:/data
     networks:
       - edge
     read_only: true
-    tmpfs: [/tmp, /run]
+    # Counts as memory, and /tmp is open to everyone in here.
+    tmpfs: ["/tmp:size=64m", "/run:size=16m"]
     # Only what it takes to give each person their own Linux user and to set the
     # network rules. The programs themselves run with none of these.
     cap_drop: [ALL]
     cap_add: [CHOWN, SETUID, SETGID, SETPCAP, KILL, NET_ADMIN]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 2048
+    # For everyone together. RUNNER_CPUS: cores, 0 for no limit.
     mem_limit: ${RUNNER_MEMORY:-4g}
+    cpus: ${RUNNER_CPUS:-0}
+    # When the host is busy, the rest of Termi goes first.
+    cpu_shares: 512
 
 volumes:
   runner-data:

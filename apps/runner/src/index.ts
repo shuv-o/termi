@@ -15,6 +15,7 @@ import * as pty from 'node-pty';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Accounts, type Account } from './accounts.js';
 import { closeNetwork } from './firewall.js';
+import { Limiter } from './limits.js';
 import { commandLine, isTool, programEnv, type Tool } from './programs.js';
 import { startRelay } from './relay.js';
 
@@ -30,6 +31,9 @@ const RELAY_PORT = number('RUNNER_RELAY_PORT', 22083);
 const DATA = resolve(process.env.RUNNER_DATA_DIR ?? '/data');
 const MAX_SESSIONS = number('RUNNER_MAX_SESSIONS', 20);
 const MAX_PER_USER = 3;
+/** For all of one person's sessions together. */
+const USER_MEMORY_MB = number('RUNNER_USER_MEMORY_MB', 1536);
+const USER_CPUS = parseFloat(process.env.RUNNER_USER_CPUS ?? '') || 1;
 /** Development and tests only: no Linux users, no firewall. */
 const OPEN = process.env.RUNNER_NO_ISOLATION === 'true' && process.env.NODE_ENV !== 'production';
 
@@ -39,6 +43,7 @@ const fail = (message: string): never => {
 };
 if (SECRET.length < 32 || /^change-me/i.test(SECRET))
     fail('Set AGENT_RUNNER_SECRET (openssl rand -base64 32), the same here and on the gateway.');
+if (!(USER_CPUS > 0)) fail('RUNNER_USER_CPUS has to be a number above 0, such as 0.5 or 2.');
 if (!URL.canParse(WEB)) fail('Set WEB_INTERNAL_URL to the address of the web app.');
 if (!OPEN && process.getuid?.() !== 0)
     fail('It has to start as root, to give each person their own Linux user.');
@@ -48,6 +53,16 @@ const admitted = (header: string | undefined) =>
     timingSafeEqual(digest(header ?? ''), digest(`Bearer ${SECRET}`));
 
 const accounts = new Accounts(DATA, !OPEN);
+const limiter = new Limiter(
+    { memory: USER_MEMORY_MB * 1024 * 1024, cpus: USER_CPUS },
+    (pid, signal) => {
+        try {
+            process.kill(pid, signal);
+        } catch {
+            /* it ended meanwhile */
+        }
+    },
+);
 /** Running programs per user id. */
 const running = new Map<string, number>();
 let total = 0;
@@ -165,7 +180,15 @@ function run(ws: WebSocket, start: Start) {
     });
     term.onExit(({ exitCode }) => {
         end();
-        tell(ws, { type: 'exit', code: exitCode });
+        tell(
+            ws,
+            limiter.tookTooMuch(term.pid)
+                ? {
+                      type: 'error',
+                      message: `It was ended for using too much memory (over ${USER_MEMORY_MB} MB in all your sessions). Start it again to go on.`,
+                  }
+                : { type: 'exit', code: exitCode },
+        );
         ws.close(1000);
     });
 
@@ -215,6 +238,7 @@ async function main() {
     // First the rules, then the doors.
     if (OPEN) console.warn('[runner] Running WITHOUT isolation. For development only.');
     else closeNetwork(RELAY_PORT);
+    if (!OPEN) limiter.start();
     await startRelay(WEB, RELAY_PORT);
     http.listen(PORT, () => console.log(`[runner] Listening on ${PORT}`));
 }

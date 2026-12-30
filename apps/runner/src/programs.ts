@@ -62,9 +62,10 @@ export function programEnv(account: Account, mcpToken: string, path: string): No
     };
 }
 
+/** If memory runs out all the same, the kernel ends these before the service. */
 const START =
-    'umask 077; ulimit -c 0; ulimit -u 512 2>/dev/null; ulimit -f 1048576; ' +
-    'mkdir -p "$HOME/.tmp" "$HOME/.codex" && exec "$@"';
+    'echo 500 2>/dev/null > /proc/self/oom_score_adj; umask 077; ulimit -c 0; ulimit -u 512 2>/dev/null; ulimit -f 1048576; ' +
+    'mkdir -p "$HOME/.tmp" "$HOME/.codex" && exec nice -n 5 "$@"';
 
 /** The command line that becomes `account` for good, then the program. */
 export function commandLine(
