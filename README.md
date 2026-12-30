@@ -187,14 +187,14 @@ cd termi
 cp .env.example .env
 ```
 
-Open `.env` and set the required secrets (generate each with `openssl rand -base64 32`):
+Open `.env` and set these:
 
 ```dotenv
-DB_HOST=postgres          # set to your DB host (Docker service name or external host)
-DB_USER=termi
-DB_PASSWORD=<strong-password>
-DB_NAME=termi
+# The bundled database. Letters and digits only: openssl rand -hex 24
+POSTGRES_USER=termi
+POSTGRES_PASSWORD=<openssl rand -hex 24>
 
+# A different value for each
 SESSION_SECRET=<openssl rand -base64 32>
 ENCRYPTION_KEY=<openssl rand -base64 32>
 GATEWAY_JWT_SECRET=<openssl rand -base64 32>
@@ -207,9 +207,10 @@ NEXT_PUBLIC_APP_URL=http://localhost:22080
 # 3. Start the stack (migrations and guacd for RDP/VNC are included)
 docker compose up -d
 
-# 4. Open Termi
-open http://localhost:22080
+# 4. Open http://localhost:22080 in your browser
 ```
+
+> The compose files use the bundled database and ignore the `DB_*` settings. They also pass on only the settings they list. To use another one from [Configuration](#️-configuration), such as `TRUSTED_PROXY` or `OIDC_ISSUER`, add it to that service's `environment` in a `docker-compose.override.yml` (loaded by itself with `docker-compose.yml`; name it with an extra `-f` otherwise).
 
 ### Deploy with Prebuilt Images
 
@@ -229,7 +230,7 @@ Both are tagged `latest` and with the release version (e.g. `1.0.10`).
 git clone https://github.com/shuv-o/termi.git
 cd termi
 cp .env.example .env
-# edit .env — same required secrets as the "Deploy with Docker" section above
+# edit .env: the same settings as in "Deploy with Docker" above
 
 docker compose -f docker-compose.prebuilt.yml up -d
 ```
@@ -299,7 +300,7 @@ chmod +x termi.AppImage
 ### Prerequisites
 
 - Node.js 22+
-- PostgreSQL 15+ (or use Docker Compose)
+- PostgreSQL 15+ ([one-line Docker command](CONTRIBUTING.md#prerequisites))
 
 ```bash
 # Install dependencies
@@ -307,7 +308,10 @@ npm install
 
 # Copy and configure env
 cp .env.example .env
-# Edit .env — set DATABASE_URL (or DB_HOST/USER/PASS/NAME) + secrets
+# Edit .env: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, the three secrets, and
+#   NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22081   (no reverse proxy in development)
+# Database commands read their own copy:
+cp .env apps/web/.env
 
 # Generate Prisma client
 npm run db:generate
@@ -348,6 +352,8 @@ npm run build:electron            # Package Electron app
 ## ⚙️ Configuration
 
 ### Required Variables
+
+With the bundled compose files, set `POSTGRES_USER` and `POSTGRES_PASSWORD` instead of the four `DB_*` values.
 
 | Variable                  | Description                                         |
 | ------------------------- | --------------------------------------------------- |

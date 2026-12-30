@@ -48,7 +48,11 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 - **Node.js** 22+ (`node --version`)
 - **npm** 10+ (comes with Node.js)
-- **PostgreSQL** 15+ — or start one with `docker compose up -d postgres`
+- **PostgreSQL** 15+, for example in Docker (the one in the compose files can't be reached from outside them):
+    ```bash
+    docker run -d --name termi-db -p 127.0.0.1:5432:5432 \
+      -e POSTGRES_USER=termi -e POSTGRES_PASSWORD=termi postgres:17-alpine
+    ```
 - **Docker** — optional, but recommended for RDP/VNC testing with guacd
 
 ### Steps
@@ -61,15 +65,19 @@ npm install
 cp .env.example .env
 
 # 3. Edit .env — at minimum set:
-#    DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
-#    SESSION_SECRET, ENCRYPTION_KEY, GATEWAY_JWT_SECRET
-#    NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22080/gateway
+#    DB_HOST=localhost, DB_USER, DB_PASSWORD, DB_NAME (all three termi with the
+#    command above)
+#    SESSION_SECRET, ENCRYPTION_KEY, GATEWAY_JWT_SECRET (openssl rand -base64 32)
+#    NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22081
 #    NEXT_PUBLIC_APP_URL=http://localhost:22080
 
-# 4. Push the database schema (dev only — no migration)
+# 4. Database commands read apps/web/.env, so copy it there (again after changes)
+cp .env apps/web/.env
+
+# 5. Push the database schema (dev only — no migration)
 npm run db:push
 
-# 5. Start both services
+# 6. Start both services
 npm run dev:all
 # → Web:     http://localhost:22080
 # → Gateway: ws://localhost:22081
@@ -94,7 +102,7 @@ npm run db:migrate       # Create and apply a new migration
 
 ```bash
 # Start guacd (on Apple Silicon, add --platform linux/arm64)
-docker run -d -p 4822:4822 --name termi-guacd guacamole/guacd: 1.6.0
+docker run -d -p 4822:4822 --name termi-guacd guacamole/guacd:1.6.0
 ```
 
 Then add an RDP or VNC server in the dashboard.
