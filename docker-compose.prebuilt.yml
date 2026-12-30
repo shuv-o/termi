@@ -1,22 +1,16 @@
-# Deploy Termi from prebuilt images (Docker Hub / GHCR) instead of building
-# from source. Published by .github/workflows/docker-release.yml on every
-# v*.*.* tag.
+# Termi from the published images (.github/workflows/docker-release.yml). To
+# build from this checkout instead, use docker-compose.yml; apart from
+# build/image the two are the same.
 #
-# Usage:
-#   cp .env.example .env   # fill in secrets, same as docker-compose.yml
-#   docker compose -f docker-compose.prebuilt.yml up -d
+#   ./deploy/setup.sh
 #
-# By default this pulls from Docker Hub. To pull from GitHub Container
-# Registry instead, set in .env:
-#   TERMI_WEB_IMAGE=ghcr.io/shuv-o/termi-web:latest
-#   TERMI_GATEWAY_IMAGE=ghcr.io/shuv-o/termi-gateway:latest
+# Or by hand, with COMPOSE_FILE=docker-compose.prebuilt.yml in .env:
+#   docker compose up -d
 #
-# Pin to a specific release instead of :latest by setting e.g. :1.0.10.
-#
-# No separate `migrate` service: the published web image runs
-# `prisma migrate deploy` automatically on first container start
-# (see the entrypoint in apps/web/Dockerfile) and skips it on subsequent
-# restarts.
+# Images come from Docker Hub. To use GitHub's registry, or a fixed version, set
+# TERMI_WEB_IMAGE and TERMI_GATEWAY_IMAGE in .env, for example
+# ghcr.io/shuv-o/termi-web:1.2.2. The web image applies database migrations
+# every time it starts.
 
 services:
   traefik:
@@ -40,7 +34,7 @@ services:
       GATEWAY_DOMAIN: ${GATEWAY_DOMAIN:-}
       WEB_DOMAIN: ${WEB_DOMAIN:-}
     volumes:
-      - ./traefik:/etc/traefik:ro
+      - ./deploy/traefik:/etc/traefik:ro
     networks:
       - edge
     read_only: true
@@ -66,8 +60,8 @@ services:
     container_name: termi-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-termi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, or run deploy/setup.sh}
       POSTGRES_DB: ${POSTGRES_DB:-termi}
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -98,7 +92,7 @@ services:
       #   Separate domain:  wss://gateway.example.com  (with GATEWAY_DOMAIN=gateway.example.com)
       NEXT_PUBLIC_GATEWAY_URL: ${NEXT_PUBLIC_GATEWAY_URL}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-}
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-termi}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-termi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-termi}
       SESSION_SECRET: ${SESSION_SECRET}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       GATEWAY_JWT_SECRET: ${GATEWAY_JWT_SECRET}
@@ -118,6 +112,8 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_BASE_URL: ${AI_BASE_URL:-}
+      # Claude Code and Codex (optional; needs the runner below).
+      AI_CLI_TOOLS: ${AI_CLI_TOOLS:-}
       GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
       BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -167,6 +163,9 @@ services:
       # Every GATEWAY_REPORT_SEC the gateway tells the web app what is open, for the
       # Active connections page (and closes what users closed there). 0 turns this off.
       GATEWAY_REPORT_SEC: ${GATEWAY_REPORT_SEC:-10}
+      # Used only when AGENT_RUNNER_SECRET is set (see the runner below).
+      AGENT_RUNNER_URL: ws://runner:22082
+      AGENT_RUNNER_SECRET: ${AGENT_RUNNER_SECRET:-}
       # Uncomment to allow RDP/VNC through a jump host (guacd reaches the relay here).
       # GUACD_TUNNEL_HOST: gateway
       NODE_ENV: production
@@ -180,9 +179,48 @@ services:
     pids_limit: 1024
     mem_limit: 1g
 
+  # Claude Code and Codex in the side panel (optional): read deploy/RUNNER.md.
+  # It starts only with COMPOSE_PROFILES=runner in .env. Always built here,
+  # never published: the image contains Claude Code and Codex.
+  runner:
+    profiles: [runner]
+    build:
+      context: ./apps/runner
+      args:
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+        CODEX_VERSION: ${CODEX_VERSION:-latest}
+    container_name: termi-runner
+    restart: unless-stopped
+    environment:
+      AGENT_RUNNER_SECRET: ${AGENT_RUNNER_SECRET:-}
+      WEB_INTERNAL_URL: http://web:22080
+      RUNNER_MAX_SESSIONS: ${RUNNER_MAX_SESSIONS:-20}
+      # For each person, all their sessions together.
+      RUNNER_USER_MEMORY_MB: ${RUNNER_USER_MEMORY_MB:-1536}
+      RUNNER_USER_CPUS: ${RUNNER_USER_CPUS:-1}
+    volumes:
+      # People's sign-ins and histories. Treat backups of it like passwords.
+      - runner-data:/data
+    networks:
+      - edge
+    read_only: true
+    # Counts as memory, and /tmp is open to everyone in here.
+    tmpfs: ["/tmp:size=64m", "/run:size=16m"]
+    # Only what it takes to give each person their own Linux user and to set the
+    # network rules. The programs themselves run with none of these.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, SETPCAP, KILL, NET_ADMIN]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 2048
+    # For everyone together. RUNNER_CPUS: cores, 0 for no limit.
+    mem_limit: ${RUNNER_MEMORY:-4g}
+    cpus: ${RUNNER_CPUS:-0}
+    # When the host is busy, the rest of Termi goes first.
+    cpu_shares: 512
+
 volumes:
   postgres-data:
-  web-state:
+  runner-data:
 
 networks:
   # Public side: the reverse proxy, web app and gateway. Outbound internet is

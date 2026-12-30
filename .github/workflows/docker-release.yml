@@ -24,11 +24,10 @@ name: Docker Release
 #
 # Note: apps/web/Dockerfile and apps/gateway/Dockerfile build with their own
 # app folder as context (no lockfile there, so npm resolves versions at build
-# time) - distinct from compose.Dockerfile, which docker-compose uses for local
-# builds from the repo root.
+# time), and so does docker-compose.yml.
 # NEXT_PUBLIC_* build args are intentionally left unset here so the published
 # images stay deployment-agnostic; self-hosters who need custom values should
-# build locally via docker-compose as documented in README.md.
+# build locally with ./deploy/setup.sh --build.
 
 on:
   push:

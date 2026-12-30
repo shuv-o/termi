@@ -123,7 +123,7 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 
 - **Ask about your servers, errors and commands** in the Assistant page, or with **Ask AI** beside any terminal: explain what's on screen, find out why a command failed, or turn a request into a command. Suggested commands are pasted into the terminal, not run
 - **Let it do the work** on a server you own and turn it on for: "deploy the app in /srv/shop", "fix this error", "why is the disk full". It looks around, proposes a plan, runs it with live output, fixes what fails and checks the result. Commands that only look run by themselves; anything that changes something needs your approval, and deletes, `sudo`, file changes and anything Termi doesn't recognise always ask, showing the exact command. Termi enforces this, not the model. Stop it any time; every command is in the audit log
-- **Claude Code or Codex, with your own account**: pick either in the same side panel. They run on the Termi server, so nothing is installed on yours, and work on every server you turn on, under the same rules: looking runs by itself, changes wait for your answer. Each user signs in inside the program with their own account (Claude subscription or API key; for Codex, an OpenAI API key) and has their own private folder. Optional; see [docs/RUNNER.md](docs/RUNNER.md)
+- **Claude Code or Codex, with your own account**: pick either in the same side panel. They run on the Termi server, so nothing is installed on yours, and work on every server you turn on, under the same rules: looking runs by itself, changes wait for your answer. Each user signs in inside the program with their own account (Claude subscription or API key; for Codex, an OpenAI API key) and has their own private folder. Optional; see [deploy/RUNNER.md](deploy/RUNNER.md)
 - **Anthropic, OpenAI, or your own model**: the deployment can offer one to everyone (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`), and each user can bring their own key, model and endpoint, including OpenAI-compatible servers such as vLLM, Ollama or LM Studio
 - **Secrets never leave**: every password, private key and passphrase Termi holds for you, plus anything that looks like a secret (keys in URLs, `password=…`, tokens), is removed before a message is sent or saved. The assistant knows your servers by name only, never their addresses or credentials
 - **Memory**: conversations are kept (encrypted), and the assistant remembers lasting facts about your setup; you can see, delete or turn off what it remembers
@@ -165,7 +165,7 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 
 ### 📦 Self-Hosted & Privacy-First
 
-- **Docker Compose** one-command deployment
+- **One-command setup** with Docker Compose, on Linux, macOS and Windows
 - **PostgreSQL** database — your data stays on your server
 - **No telemetry**, no cloud dependencies
 - [Traefik](https://traefik.io/) reverse-proxy support included
@@ -178,85 +178,65 @@ _Termi runs in production at **[termi.run](https://termi.run)** — try it there
 
 - [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
 
-### Deploy with Docker
+### Install
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/shuv-o/termi.git
 cd termi
-
-# 2. Copy and configure environment
-cp .env.example .env
+./deploy/setup.sh          # Windows (PowerShell): .\deploy\setup.ps1
 ```
 
-Open `.env` and set these:
+The script asks for the address you'll open Termi at, writes `.env` with fresh secrets, and starts everything: the web app, gateway, database, guacd (for RDP/VNC) and a reverse proxy. Then open the address, `http://localhost:22080` by default, and create your account. **Keep a copy of `.env`**: without its `ENCRYPTION_KEY`, saved servers can't be read, not even from a backup.
 
-```dotenv
-# The bundled database. Letters and digits only: openssl rand -hex 24
-POSTGRES_USER=termi
-POSTGRES_PASSWORD=<openssl rand -hex 24>
+| Option                            | PowerShell    |                                                                                              |
+| --------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `--url https://termi.example.com` | `-Url`        | The public address. Put your own HTTPS proxy in front, pointing at port 22080                |
+| `--build`                         | `-Build`      | Build from this checkout instead of using the published images                               |
+| `--with-runner`                   | `-WithRunner` | Add Claude Code and Codex to the side panel. Read [deploy/RUNNER.md](deploy/RUNNER.md) first |
+| `--no-start`                      | `-NoStart`    | Only write `.env`                                                                            |
+| `--yes`                           | `-Yes`        | Don't ask anything                                                                           |
 
-# A different value for each
-SESSION_SECRET=<openssl rand -base64 32>
-ENCRYPTION_KEY=<openssl rand -base64 32>
-GATEWAY_JWT_SECRET=<openssl rand -base64 32>
+**Update** with `git pull` and the same script: it keeps your settings, and database changes are applied on start.
 
-NEXT_PUBLIC_GATEWAY_URL=ws://localhost:22080/gateway
-NEXT_PUBLIC_APP_URL=http://localhost:22080
-```
+<details>
+<summary><b>Without the script</b></summary>
 
 ```bash
-# 3. Start the stack (migrations and guacd for RDP/VNC are included)
+cp .env.example .env
+# In .env: set POSTGRES_PASSWORD (openssl rand -hex 24) and replace every
+# change-me value (openssl rand -base64 32, a different one each)
 docker compose up -d
-
-# 4. Open http://localhost:22080 in your browser
 ```
 
-> The compose files use the bundled database and ignore the `DB_*` settings. They also pass on only the settings they list. To use another one from [Configuration](#️-configuration), such as `TRUSTED_PROXY` or `OIDC_ISSUER`, add it to that service's `environment` in a `docker-compose.override.yml` (loaded by itself with `docker-compose.yml`; name it with an extra `-f` otherwise).
+`COMPOSE_FILE` in `.env` tells Docker Compose which file to use: `docker-compose.prebuilt.yml` for the published images, `docker-compose.yml` to build from this checkout.
 
-### Deploy with Prebuilt Images
+</details>
 
-Skip building from source by pulling the published images instead. Every
-tagged release (`v*.*.*`) publishes multi-arch (amd64 + arm64) images to both
-[Docker Hub](https://hub.docker.com/u/shuvoo) and
-[GitHub Container Registry](https://github.com/shuv-o/termi/pkgs/container/termi-web):
+<details>
+<summary><b>Image versions, and settings the compose files don't pass on</b></summary>
 
-| Image              | Docker Hub             | GHCR                           |
-| ------------------ | ---------------------- | ------------------------------ |
-| Web (`@termi/web`) | `shuvoo/termi-web`     | `ghcr.io/shuv-o/termi-web`     |
-| Gateway            | `shuvoo/termi-gateway` | `ghcr.io/shuv-o/termi-gateway` |
-
-Both are tagged `latest` and with the release version (e.g. `1.2.2`).
-
-```bash
-git clone https://github.com/shuv-o/termi.git
-cd termi
-cp .env.example .env
-# edit .env: the same settings as in "Deploy with Docker" above
-
-docker compose -f docker-compose.prebuilt.yml up -d
-```
-
-To pull from GHCR instead of Docker Hub, or pin to a specific version, set in `.env`:
+Each release publishes signed amd64 and arm64 images to [Docker Hub](https://hub.docker.com/u/shuvoo) and [GitHub](https://github.com/shuv-o/termi/pkgs/container/termi-web), tagged `latest` and with the version. To choose, set in `.env`:
 
 ```dotenv
 TERMI_WEB_IMAGE=ghcr.io/shuv-o/termi-web:1.2.2
 TERMI_GATEWAY_IMAGE=ghcr.io/shuv-o/termi-gateway:1.2.2
 ```
 
-The web image runs `prisma migrate deploy` automatically on first start —
-no separate migration step needed.
+The compose files use the bundled database (`DB_*` is ignored) and pass on only the settings they list. For another one from [Configuration](#️-configuration), such as `TRUSTED_PROXY` or `OIDC_ISSUER`, add it to that service in a file of your own and name it in `.env`:
 
-> **Note:** the published images don't bake in `NEXT_PUBLIC_APP_URL` /
-> `NEXT_PUBLIC_GATEWAY_URL` at build time (they're deployment-agnostic).
-> If your setup needs those values compiled in rather than resolved at
-> request time, build from source with `docker-compose.yml` instead.
+```yaml
+# my-settings.yml
+services:
+    web:
+        environment:
+            TRUSTED_PROXY: x-real-ip
+```
 
----
+```dotenv
+COMPOSE_FILE=docker-compose.prebuilt.yml:my-settings.yml
+```
 
-### Claude Code and Codex
-
-Optional. Users can work with Claude Code or Codex in the side panel, with their own account. They run in a third service, the **runner**, so nothing is installed on the servers they work on. Read [docs/RUNNER.md](docs/RUNNER.md) before turning it on: it covers setup, limits, and what Anthropic's and OpenAI's terms ask of you.
+</details>
 
 ---
 
@@ -377,51 +357,51 @@ With the bundled compose files, set `POSTGRES_USER` and `POSTGRES_PASSWORD` inst
 
 ### Optional Variables
 
-| Variable                           | Default               | Description                                                |
-| ---------------------------------- | --------------------- | ---------------------------------------------------------- |
-| `GUACD_HOST`                       | `localhost`           | guacd host for RDP/VNC                                     |
-| `GUACD_PORT`                       | `4822`                | guacd port                                                 |
-| `GUACD_TUNNEL_HOST`                | —                     | Gateway address guacd dials for RDP/VNC behind a jump host |
-| `AI_PROVIDER`                      | —                     | AI assistant for everyone: `anthropic` or `openai` (OpenAI or any OpenAI-compatible server) |
-| `AI_API_KEY`                       | —                     | The provider's API key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` also work) |
-| `AI_MODEL`                         | `claude-opus-5-5` for Anthropic | Any model name; required for OpenAI-compatible servers |
-| `AI_BASE_URL`                      | —                     | Custom endpoint, e.g. `http://vllm:8000/v1` |
-| `AI_CLI_TOOLS`                     | —                     | Web app: offer `claude`, `codex` or both in the side panel (needs [the runner](docs/RUNNER.md)) |
-| `AGENT_RUNNER_URL`                 | —                     | Gateway: where the runner is, e.g. `ws://runner:22082` |
-| `AGENT_RUNNER_SECRET`              | —                     | Gateway and runner: a secret only they share (≥32 chars) |
-| `SEARCH_INDEXING`                  | `on`                  | `off` keeps this instance out of search results (robots.txt, meta tags, X-Robots-Tag); the signed-in app is never indexed |
-| `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | — | Ownership tokens for Google Search Console / Bing Webmaster Tools |
-| `HSTS_PRELOAD`                     | `false`               | Send `includeSubDomains; preload` with HSTS (only for a domain you put on the preload list) |
-| `TUNNEL_ORIGIN_TEMPLATE`           | —                     | Serve each port-forward tunnel from its own origin, e.g. `https://{id}.termi-tunnels.net` (wildcard DNS + cert, on a different domain than Termi) |
-| `REDIS_URL`                        | —                     | Share rate limits across instances and restarts (falls back to memory) |
-| `DB_SSLMODE`                       | —                     | TLS to Postgres, e.g. `verify-full`                        |
-| `ENCRYPTION_KEY_FILE`              | —                     | Read `ENCRYPTION_KEY` from a file (Docker/Kubernetes secret) |
-| `ENCRYPTION_KEY_PREVIOUS`          | —                     | Retired keys (comma-separated) still accepted while rotating; see `npm run db:reseal` |
-| `ALLOW_PRIVATE_NETWORKS`           | `false`               | Allow connections to private/internal IPs                  |
-| `GATEWAY_EGRESS_IPS`               | —                     | Gateway's outgoing IPs/CIDRs, if not the web app's; server hardening keeps them out of fail2ban bans |
-| `TRUSTED_PROXY`                    | —                     | Proxy that sets the client IP: `cloudflare`, `x-real-ip` or `x-forwarded-for` |
-| `ALLOWED_ORIGINS`                  | `NEXT_PUBLIC_APP_URL` | CORS origins for the gateway                               |
-| `ALLOW_LOCAL_TERMINAL`             | `false`               | Enable local PTY terminal on the gateway host              |
-| `GATEWAY_IDLE_TTL_HOURS`           | `8`                   | Close an SSH session after this long with no output or typing, tab open or closed |
-| `GATEWAY_MAX_SESSION_DAYS`         | `7`                   | Close any SSH session after this many days, busy or not; `0` = no limit |
-| `GATEWAY_ACCESS_CHECK_SEC`         | `30`                  | How often the gateway closes connections whose access ended (sign-out, password change, share or team removal); `0` = off |
-| `GATEWAY_REPORT_SEC`               | `10`                  | How often the gateway reports its open connections for the Active connections page (and closes those closed there); `0` = off |
-| `GATEWAY_ID`                       | random per start      | Name this gateway reports under; only needed to keep one id across restarts |
-| `WEB_INTERNAL_URL`                 | `NEXT_PUBLIC_APP_URL` | Where the gateway reaches the web app for those checks (compose: `http://web:22080`) |
-| `GATEWAY_MAX_CONNECTIONS_PER_USER` | `0`                   | Concurrent sessions per user; `0` = unlimited              |
-| `GOOGLE_CLIENT_ID`                 | —                     | Google OAuth client ID                                     |
-| `GOOGLE_CLIENT_SECRET`             | —                     | Google OAuth client secret                                 |
-| `OIDC_ISSUER`                      | —                     | Single sign-on: your OpenID Connect provider's issuer URL (Okta, Entra ID, Google Workspace, Keycloak…). Redirect URI: `<app>/api/auth/sso/callback` |
-| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | —                | Single sign-on client credentials                          |
-| `OIDC_NAME`                        | `SSO`                 | Label for the "Sign in with …" button                     |
-| `OIDC_ALLOWED_DOMAINS`             | —                     | Only these email domains may sign in with SSO (comma-separated) |
-| `OIDC_ENFORCE_DOMAINS`             | —                     | These email domains must use SSO: password, Google and passkey sign-in and registration are refused |
-| `OIDC_TRUST_EMAIL`                 | `false`               | Accept emails without `email_verified` (for providers such as Entra ID that vouch for all emails) |
-| `SMTP_HOST`                        | —                     | SMTP host for email (verification, alerts, invites)        |
-| `SMTP_USER`                        | —                     | SMTP username                                              |
-| `SMTP_PASS`                        | —                     | SMTP password                                              |
-| `VAPID_PUBLIC_KEY`                 | —                     | Web push VAPID public key                                  |
-| `VAPID_PRIVATE_KEY`                | —                     | Web push VAPID private key                                 |
+| Variable                                              | Default                         | Description                                                                                                                                          |
+| ----------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GUACD_HOST`                                          | `localhost`                     | guacd host for RDP/VNC                                                                                                                               |
+| `GUACD_PORT`                                          | `4822`                          | guacd port                                                                                                                                           |
+| `GUACD_TUNNEL_HOST`                                   | —                               | Gateway address guacd dials for RDP/VNC behind a jump host                                                                                           |
+| `AI_PROVIDER`                                         | —                               | AI assistant for everyone: `anthropic` or `openai` (OpenAI or any OpenAI-compatible server)                                                          |
+| `AI_API_KEY`                                          | —                               | The provider's API key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` also work)                                                                            |
+| `AI_MODEL`                                            | `claude-opus-5-5` for Anthropic | Any model name; required for OpenAI-compatible servers                                                                                               |
+| `AI_BASE_URL`                                         | —                               | Custom endpoint, e.g. `http://vllm:8000/v1`                                                                                                          |
+| `AI_CLI_TOOLS`                                        | —                               | Web app: offer `claude`, `codex` or both in the side panel (needs [the runner](deploy/RUNNER.md))                                                    |
+| `AGENT_RUNNER_URL`                                    | —                               | Gateway: where the runner is, e.g. `ws://runner:22082`                                                                                               |
+| `AGENT_RUNNER_SECRET`                                 | —                               | Gateway and runner: a secret only they share (≥32 chars)                                                                                             |
+| `SEARCH_INDEXING`                                     | `on`                            | `off` keeps this instance out of search results (robots.txt, meta tags, X-Robots-Tag); the signed-in app is never indexed                            |
+| `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | —                               | Ownership tokens for Google Search Console / Bing Webmaster Tools                                                                                    |
+| `HSTS_PRELOAD`                                        | `false`                         | Send `includeSubDomains; preload` with HSTS (only for a domain you put on the preload list)                                                          |
+| `TUNNEL_ORIGIN_TEMPLATE`                              | —                               | Serve each port-forward tunnel from its own origin, e.g. `https://{id}.termi-tunnels.net` (wildcard DNS + cert, on a different domain than Termi)    |
+| `REDIS_URL`                                           | —                               | Share rate limits across instances and restarts (falls back to memory)                                                                               |
+| `DB_SSLMODE`                                          | —                               | TLS to Postgres, e.g. `verify-full`                                                                                                                  |
+| `ENCRYPTION_KEY_FILE`                                 | —                               | Read `ENCRYPTION_KEY` from a file (Docker/Kubernetes secret)                                                                                         |
+| `ENCRYPTION_KEY_PREVIOUS`                             | —                               | Retired keys (comma-separated) still accepted while rotating; see `npm run db:reseal`                                                                |
+| `ALLOW_PRIVATE_NETWORKS`                              | `false`                         | Allow connections to private/internal IPs                                                                                                            |
+| `GATEWAY_EGRESS_IPS`                                  | —                               | Gateway's outgoing IPs/CIDRs, if not the web app's; server hardening keeps them out of fail2ban bans                                                 |
+| `TRUSTED_PROXY`                                       | —                               | Proxy that sets the client IP: `cloudflare`, `x-real-ip` or `x-forwarded-for`                                                                        |
+| `ALLOWED_ORIGINS`                                     | `NEXT_PUBLIC_APP_URL`           | CORS origins for the gateway                                                                                                                         |
+| `ALLOW_LOCAL_TERMINAL`                                | `false`                         | Enable local PTY terminal on the gateway host                                                                                                        |
+| `GATEWAY_IDLE_TTL_HOURS`                              | `8`                             | Close an SSH session after this long with no output or typing, tab open or closed                                                                    |
+| `GATEWAY_MAX_SESSION_DAYS`                            | `7`                             | Close any SSH session after this many days, busy or not; `0` = no limit                                                                              |
+| `GATEWAY_ACCESS_CHECK_SEC`                            | `30`                            | How often the gateway closes connections whose access ended (sign-out, password change, share or team removal); `0` = off                            |
+| `GATEWAY_REPORT_SEC`                                  | `10`                            | How often the gateway reports its open connections for the Active connections page (and closes those closed there); `0` = off                        |
+| `GATEWAY_ID`                                          | random per start                | Name this gateway reports under; only needed to keep one id across restarts                                                                          |
+| `WEB_INTERNAL_URL`                                    | `NEXT_PUBLIC_APP_URL`           | Where the gateway reaches the web app for those checks (compose: `http://web:22080`)                                                                 |
+| `GATEWAY_MAX_CONNECTIONS_PER_USER`                    | `0`                             | Concurrent sessions per user; `0` = unlimited                                                                                                        |
+| `GOOGLE_CLIENT_ID`                                    | —                               | Google OAuth client ID                                                                                                                               |
+| `GOOGLE_CLIENT_SECRET`                                | —                               | Google OAuth client secret                                                                                                                           |
+| `OIDC_ISSUER`                                         | —                               | Single sign-on: your OpenID Connect provider's issuer URL (Okta, Entra ID, Google Workspace, Keycloak…). Redirect URI: `<app>/api/auth/sso/callback` |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET`               | —                               | Single sign-on client credentials                                                                                                                    |
+| `OIDC_NAME`                                           | `SSO`                           | Label for the "Sign in with …" button                                                                                                                |
+| `OIDC_ALLOWED_DOMAINS`                                | —                               | Only these email domains may sign in with SSO (comma-separated)                                                                                      |
+| `OIDC_ENFORCE_DOMAINS`                                | —                               | These email domains must use SSO: password, Google and passkey sign-in and registration are refused                                                  |
+| `OIDC_TRUST_EMAIL`                                    | `false`                         | Accept emails without `email_verified` (for providers such as Entra ID that vouch for all emails)                                                    |
+| `SMTP_HOST`                                           | —                               | SMTP host for email (verification, alerts, invites)                                                                                                  |
+| `SMTP_USER`                                           | —                               | SMTP username                                                                                                                                        |
+| `SMTP_PASS`                                           | —                               | SMTP password                                                                                                                                        |
+| `VAPID_PUBLIC_KEY`                                    | —                               | Web push VAPID public key                                                                                                                            |
+| `VAPID_PRIVATE_KEY`                                   | —                               | Web push VAPID private key                                                                                                                           |
 
 > See [`.env.example`](.env.example) for the full list with descriptions.
 
@@ -516,7 +496,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for gu
 - Help & support channels: [SUPPORT.md](SUPPORT.md)
 - Security policy: [SECURITY.md](SECURITY.md)
 - Release notes: [CHANGELOG.md](CHANGELOG.md)
-- Guides: [Claude Code and Codex](docs/RUNNER.md), [phones](docs/MOBILE.md), [passkeys in the desktop app](docs/PASSKEYS.md)
+- Guides: [Claude Code and Codex](deploy/RUNNER.md), [mobile app](apps/mobile/README.md)
 - More documentation: [Wiki](https://github.com/shuv-o/termi/wiki)
 
 ---

@@ -2,11 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- Required for the native macOS passkey bridge (electron-webauthn →
-         Apple AuthenticationServices). See docs/PASSKEYS.md.
+    <!-- For the native macOS passkey bridge (electron-webauthn, Apple's
+         AuthenticationServices). The published builds don't use this file: they
+         have no Apple Developer ID, so passkeys there fall back to the account
+         password. To sign your own build:
 
-         Replace TEAM_ID with your Apple Developer Team ID. The bundle id must
-         match "appId" in electron-builder.yml. -->
+         1. Make an App ID with the Associated Domains capability and a
+            Developer ID provisioning profile.
+         2. Replace TEAM_ID below. The id after it must match "appId" in
+            electron-builder.yml, and webcredentials the web app's domain.
+         3. In electron-builder.yml, under "mac", point "entitlements" at this
+            file and set hardenedRuntime and notarize to true.
+         4. Set APPLE_TEAM_ID on the web app, which then serves
+            /.well-known/apple-app-site-association. -->
     <key>com.apple.application-identifier</key>
     <string>TEAM_ID.run.termi</string>
 

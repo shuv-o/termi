@@ -518,8 +518,8 @@ const DEVICES = [
 
 const SETUP = [
     { what: 'Get the code', cmd: 'git clone https://github.com/shuv-o/termi.git && cd termi' },
-    { what: 'Set your secrets', cmd: 'cp .env.example .env' },
-    { what: 'Start everything', cmd: 'docker compose up -d' },
+    { what: 'Set up and start', cmd: './deploy/setup.sh' },
+    { what: 'Update later', cmd: 'git pull && ./deploy/setup.sh' },
 ];
 
 const QUESTIONS: [string, string][] = [
@@ -537,7 +537,7 @@ const QUESTIONS: [string, string][] = [
     ],
     [
         'What do I need to run my own?',
-        'A machine with Docker and Docker Compose. The Compose file includes the database, the remote-desktop service and a reverse proxy, and the setup guide walks through the few settings to fill in.',
+        'A machine with Docker and Docker Compose. The Compose file includes the database, the remote-desktop service and a reverse proxy, and a setup script for Linux, macOS and Windows creates the secrets and starts it all.',
     ],
     [
         'Can I bring my servers from another SSH client?',

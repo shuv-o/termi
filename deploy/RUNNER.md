@@ -15,11 +15,18 @@ Termi can offer Claude Code and Codex in the side panel, beside a terminal. They
 With the bundled compose files:
 
 ```bash
-echo "AGENT_RUNNER_SECRET=$(openssl rand -base64 32)" >> .env
-docker compose -f docker-compose.yml -f docker-compose.runner.yml up -d --build
+./deploy/setup.sh --with-runner        # Windows: .\deploy\setup.ps1 -WithRunner
 ```
 
-With another deploy tool, build `apps/runner/Dockerfile` (context `apps/runner`) and copy the settings of `docker-compose.runner.yml`:
+It sets these in `.env`, which you can also do by hand. To turn it off again, remove `AI_CLI_TOOLS` and `COMPOSE_PROFILES`, then run `docker compose up -d` and `docker rm -f termi-runner`.
+
+```dotenv
+COMPOSE_PROFILES=runner
+AI_CLI_TOOLS=claude,codex
+AGENT_RUNNER_SECRET=<openssl rand -base64 32>
+```
+
+With another deploy tool, build `apps/runner/Dockerfile` (context `apps/runner`) and copy the `runner` service's settings from `docker-compose.yml`:
 
 | Service | Needs                                                                                                                                                                 |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

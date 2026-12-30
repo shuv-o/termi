@@ -140,10 +140,12 @@ termi/
 │   ├── handlers/               # SSH, SCP, Guacamole, Telnet, local PTY, tunnels
 │   ├── sessions/               # Persistent sessions, guests, recording, limits, access checks
 │   └── auth/                   # JWE token validation, host keys
-├── apps/runner/                # Optional: Claude Code and Codex, kept apart per user (docs/RUNNER.md)
+├── apps/runner/                # Optional: Claude Code and Codex, kept apart per user (deploy/RUNNER.md)
 ├── apps/electron/              # Desktop app: main process, preload, tunnels, auto-update
-├── apps/mobile/                # Capacitor shell around the hosted web app (docs/MOBILE.md)
-└── docs/                       # Guides that are too long for the README
+├── apps/mobile/                # Capacitor shell around the hosted web app
+├── deploy/                     # setup.sh, setup.ps1, reverse proxy settings, runner guide
+├── docker-compose*.yml         # Build from this checkout, or .prebuilt: published images
+└── scripts/                    # Build and maintenance scripts used by npm and CI
 ```
 
 Where new code goes:

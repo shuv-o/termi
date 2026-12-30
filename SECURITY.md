@@ -99,7 +99,7 @@ An SSH server's owner can let the assistant, or Claude Code and Codex, work on i
 - **Termi's server decides what may run, not the model.** Commands on a fixed list that only look run at once. Ordinary changes need an approved plan or the user's answer. Deletes, `sudo`, every file write and anything Termi doesn't fully recognise always ask.
 - **What is approved is what runs:** the user sees the exact command, also where stored copies have secrets removed.
 - **Access is checked before every command** and every few seconds while one runs. Signing out, locking the app, turning the server off or pressing Stop ends it. Every command is in the audit log.
-- **Claude Code and Codex** run in an optional container of their own that holds no Termi keys and no server logins. Each user has their own Linux user, private folder, network rules and limits there. The operator can technically read the sign-ins kept in it. See [docs/RUNNER.md](docs/RUNNER.md).
+- **Claude Code and Codex** run in an optional container of their own that holds no Termi keys and no server logins. Each user has their own Linux user, private folder, network rules and limits there. The operator can technically read the sign-ins kept in it. See [deploy/RUNNER.md](deploy/RUNNER.md).
 
 ---
 

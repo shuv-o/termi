@@ -153,10 +153,24 @@ export function remotelySignedKey(
     return wrapped;
 }
 
+/**
+ * A new Ed25519 key pair that really can be read. About one in 250 that ssh2
+ * makes can't: it drops the zero a public key may begin with.
+ */
+export function newKeyPair(comment?: string): { private: string; public: string } {
+    for (;;) {
+        const pair = utils.generateKeyPairSync('ed25519', { comment });
+        const readable = [pair.private, pair.public].every(
+            (key) => !(utils.parseKey(key) instanceof Error),
+        );
+        if (readable) return pair;
+    }
+}
+
 let placeholder: ParsedKey | null = null;
 function placeholderKey(): ParsedKey {
     if (!placeholder) {
-        const pair = utils.generateKeyPairSync('ed25519');
+        const pair = newKeyPair();
         const parsed = utils.parseKey(pair.private);
         if (parsed instanceof Error) throw parsed;
         placeholder = Array.isArray(parsed) ? parsed[0] : parsed;

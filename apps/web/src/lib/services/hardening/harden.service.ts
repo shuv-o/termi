@@ -16,9 +16,10 @@
  */
 
 import { randomBytes } from 'crypto';
-import { Client, utils, type ConnectConfig } from 'ssh2';
+import { Client, type ConnectConfig } from 'ssh2';
 import { connectSSH, type SSHJumpConfig } from '../ssh-jump';
 import type { HostKeyPin } from '@/lib/security/host-key';
+import { newKeyPair } from '@/lib/security/ssh-cert';
 import { SCAN_SCRIPT } from './scan-script';
 import { parseScanOutput, evaluateScan, parseListen } from './evaluate';
 import {
@@ -401,7 +402,7 @@ export async function hardenServer(
             );
         }
         const runId = randomBytes(12).toString('hex');
-        const keyPair = utils.generateKeyPairSync('ed25519', { comment: 'termi' });
+        const keyPair = newKeyPair('termi');
         // A non-root account needs a known password for sudo; root does not.
         const mustSetPassword =
             options.rotatePassword || !!newUsername || (targetUser !== 'root' && !target.password);

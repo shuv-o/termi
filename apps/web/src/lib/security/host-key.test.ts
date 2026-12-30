@@ -9,9 +9,10 @@ import {
     type HostKeyPin,
     type PinFirstKey,
 } from './host-key';
+import { newKeyPair } from './ssh-cert';
 
 // A real SSH server with a fresh ed25519 host key.
-const hostKey = utils.generateKeyPairSync('ed25519');
+const hostKey = newKeyPair();
 const parsed = utils.parseKey(hostKey.public);
 if (parsed instanceof Error) throw parsed;
 const blob = parsed.getPublicSSH();

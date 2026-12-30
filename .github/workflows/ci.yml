@@ -156,3 +156,83 @@ jobs:
 
       - name: Check that people are kept apart
         run: apps/runner/test/isolation.sh termi-runner
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the files
+        run: |
+          shellcheck deploy/setup.sh
+          # Apart from comments and image/build, both compose files are the same.
+          only() { grep -vE '^ *#|^$' "$1" | sed -E '/^    (image: \$|build:$)/d; /^      (context: \.\/apps\/(web|gateway)|args:)$/d; /^        NEXT_PUBLIC_APP_URL:/d'; }
+          diff <(only docker-compose.yml) <(only docker-compose.prebuilt.yml)
+
+      - name: PowerShell and shell scripts write the same settings
+        run: |
+          names() { sed -E 's/^(POSTGRES_PASSWORD|SESSION_SECRET|ENCRYPTION_KEY|GATEWAY_JWT_SECRET|AGENT_RUNNER_SECRET)=.{40,}/\1=<secret>/' .env; }
+          ./deploy/setup.sh --yes --no-start --with-runner --url https://termi.example.com
+          names > sh.txt && rm .env
+          pwsh deploy/setup.ps1 -Yes -NoStart -WithRunner -Url https://termi.example.com
+          names > ps.txt && rm .env
+          grep -c '<secret>' sh.txt | grep -qx 5
+          diff sh.txt ps.txt
+
+      - name: Install from this checkout
+        run: ./deploy/setup.sh --yes --build --with-runner
+
+      - name: It works
+        run: |
+          curl -fsS http://localhost:22080/api/health
+          curl -fsS http://localhost:22080/gateway/health
+          curl -fsS -o /dev/null http://localhost:22080/register
+          docker compose exec -T gateway node -e \
+            'fetch("http://runner:22082/health").then((r) => process.exit(r.ok ? 0 : 1))'
+
+      - name: Running it again keeps the settings
+        run: |
+          cp .env before.txt
+          ./deploy/setup.sh --yes
+          diff before.txt .env
+          pwsh deploy/setup.ps1 -Yes
+          diff before.txt .env
+
+      - name: It never makes new secrets for an existing database
+        run: |
+          mv .env kept.txt
+          if ./deploy/setup.sh --yes; then exit 1; fi
+          if pwsh deploy/setup.ps1 -Yes; then exit 1; fi
+          test ! -e .env
+          mv kept.txt .env
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 50
+
+  deploy-windows:
+    name: Deploy (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Windows PowerShell 5.1, which every Windows has. Linux containers don't
+      # run here, so only the settings are checked.
+      - name: Write the settings
+        shell: powershell
+        run: |
+          .\deploy\setup.ps1 -Yes -NoStart -Url http://localhost:8080
+          $text = [IO.File]::ReadAllText("$PWD\.env")
+          foreach ($line in 'WEB_PORT=8080', 'NEXT_PUBLIC_GATEWAY_URL=ws://localhost:8080/gateway') {
+              if ($text -notmatch "(?m)^$([regex]::Escape($line))$") { throw "Missing $line" }
+          }
+          if ($text -match '(?m)^[A-Z_]+=change-me' -or $text -match "`r") { throw 'Not filled in' }

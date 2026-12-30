@@ -6,7 +6,7 @@
  * deliberately doesn't have, so the runner measures and steps in: over the
  * memory limit, their biggest program ends; over the processor limit, their
  * programs pause until the average fits again. It looks a few times a second,
- * so the container's own limits (docker-compose.runner.yml) stay the backstop.
+ * so the container's own limits (docker-compose.yml) stay the backstop.
  */
 
 import { readdirSync, readFileSync } from 'fs';

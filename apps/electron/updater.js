@@ -20,7 +20,7 @@
 //     when a newer version exists we point the user at the download page to
 //     install the new .dmg by hand. The check asks GitHub's API for the latest
 //     release, so releases carry no macOS update files (latest-mac.yml, zips,
-//     blockmaps). See docs/PASSKEYS.md for the signing setup that would let us
+//     blockmaps). See entitlements.mac.plist for the signing setup that would let us
 //     restore true self-update here.
 
 const { app, dialog, ipcMain, shell, BrowserWindow } = require('electron');

@@ -4,10 +4,11 @@ import { AddressInfo } from 'net';
 import { Client, Server, utils } from 'ssh2';
 import { connectSSH } from '../../handlers/jump.js';
 import { HOST_KEY_MISMATCH, fingerprintOf } from '../host-key.js';
+import { newKeyPair } from '../ssh-cert.js';
 
 // A real SSH server with a fresh ed25519 host key: the check runs against an
 // actual handshake, not a mock.
-const hostKey = utils.generateKeyPairSync('ed25519');
+const hostKey = newKeyPair();
 const publicBlob = utils.parseKey(hostKey.public);
 if (publicBlob instanceof Error) throw publicBlob;
 const expected =

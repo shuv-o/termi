@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AgentProtocol, utils, type ParsedKey } from 'ssh2';
+import { newKeyPair } from '../../auth/ssh-cert.js';
 import { ForwardedAgent } from '../agent.js';
 
-const kp = utils.generateKeyPairSync('ed25519', { comment: 'deploy key' });
-const other = utils.generateKeyPairSync('ed25519');
+const kp = newKeyPair('deploy key');
+const other = newKeyPair();
 const pub = utils.parseKey(kp.public) as ParsedKey;
 
 /** Connect an agent-protocol client (what the remote ssh would be) to the agent. */
