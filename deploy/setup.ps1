@@ -125,6 +125,8 @@ function Get-ProjectName {
 
 $first = -not (Test-Path $EnvFile)
 if ($first) { Copy-Item '.env.example' $EnvFile }
+# On Linux and macOS, only for its owner, as setup.sh does.
+if ($PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows) { & chmod 600 $EnvFile }
 
 # New secrets can't open an old database: its passwords would be lost for good.
 $new = @('POSTGRES_PASSWORD', 'SESSION_SECRET', 'ENCRYPTION_KEY', 'GATEWAY_JWT_SECRET' |
@@ -132,7 +134,7 @@ $new = @('POSTGRES_PASSWORD', 'SESSION_SECRET', 'ENCRYPTION_KEY', 'GATEWAY_JWT_S
 $project = Get-ProjectName
 $volume = "${project}_postgres-data"
 if ($new.Count -gt 0 -and (Test-Docker @('volume', 'inspect', $volume))) {
-    if ($first) { Remove-Item $EnvFile }
+    if ($first) { Remove-Item $EnvFile -Force }
     Stop-Setup @"
 There is already a Termi database (volume $volume), but .env lacks: $($new -join ' ').
 Put back the .env it was set up with. Without its ENCRYPTION_KEY the saved
@@ -151,7 +153,7 @@ if ($first -and -not $Url) {
 if ($Url) {
     $Url = $Url -replace '/$', ''
     if ($Url -cnotmatch '^https?://[A-Za-z0-9.-]+(:([0-9]{1,5}))?$') {
-        if ($first) { Remove-Item $EnvFile }
+        if ($first) { Remove-Item $EnvFile -Force }
         Stop-Setup "$Url is not an address like https://termi.example.com or http://localhost:22080."
     }
     $port = '80'
