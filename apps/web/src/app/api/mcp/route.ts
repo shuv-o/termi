@@ -1,7 +1,8 @@
 /**
- * POST /api/mcp — Termi's tools for Claude Code and Codex on the Termi server
- * (MCP, Streamable HTTP, stateless). A session's token is the only way in; no
- * cookie counts here. What a call may do: lib/services/ai-cli.service.ts.
+ * POST /api/mcp — Termi's tools for Claude Code and Codex, on the Termi server
+ * or the user's computer (MCP, Streamable HTTP, stateless). A session's token
+ * is the only way in; no cookie counts here. What a call may do:
+ * lib/services/ai-cli.service.ts. DELETE: the desktop app says it has ended.
  */
 
 import { z } from 'zod';
@@ -11,6 +12,7 @@ import {
     CLI_INSTRUCTIONS,
     CLI_TOOL_SPECS,
     cliSessionFor,
+    endCliSession,
     useCliTool as callTool,
     type CliSession,
 } from '@/lib/services/ai-cli.service';
@@ -41,12 +43,24 @@ const problem = (id: Id | null, code: number, text: string) => ({
 const active = new Map<string, AbortController>();
 const callKey = (s: CliSession, id: unknown) => JSON.stringify([s.runId, id]);
 
-export async function POST(request: Request) {
+async function sessionOf(request: Request): Promise<CliSession | Response> {
     // Programs send no Origin; a web page would.
     if (request.headers.get('origin')) return new Response(null, { status: 403 });
     const auth = request.headers.get('authorization') ?? '';
     const session = auth.startsWith('Bearer ') ? await cliSessionFor(auth.slice(7)) : null;
-    if (!session) return new Response('This session has ended.', { status: 401 });
+    return session ?? new Response('This session has ended.', { status: 401 });
+}
+
+export async function DELETE(request: Request) {
+    const session = await sessionOf(request);
+    if (session instanceof Response) return session;
+    await endCliSession(session.userId, session.runId);
+    return new Response(null, { status: 204 });
+}
+
+export async function POST(request: Request) {
+    const session = await sessionOf(request);
+    if (session instanceof Response) return session;
     if (!(await rateLimit(`mcp:${session.runId}`, 300, 60_000)).allowed)
         return new Response('Too many requests', { status: 429 });
 

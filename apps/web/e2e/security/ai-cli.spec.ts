@@ -359,3 +359,164 @@ test('in the panel: start, approve below the window, reload, end', async ({ page
     await expect(page.getByRole('button', { name: 'Start Claude Code' })).toBeVisible();
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/cli-start.png` });
 });
+
+/** A program on the user's own computer: the desktop app only starts it. */
+async function startHere(user: User) {
+    const { body } = await json(
+        await (
+            await signedIn(user)
+        ).post('/api/ai/cli', { data: { tool: 'claude', serverId: state().sshServerId } }),
+    );
+    const { sessionId, mcpToken } = body!.data;
+    const mcp = (method: string, message?: object, headers: object = {}) =>
+        fetch(`${BASE}/api/mcp`, {
+            method,
+            headers: {
+                authorization: `Bearer ${mcpToken}`,
+                'content-type': 'application/json',
+                ...headers,
+            },
+            ...(message && { body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }) }),
+        });
+    return {
+        id: sessionId as string,
+        token: mcpToken as string,
+        mcp,
+        ping: async () => (await mcp('POST', { method: 'ping' })).status,
+        call: async (name: string, args: object) => {
+            const res = await mcp('POST', {
+                method: 'tools/call',
+                params: { name, arguments: args },
+            });
+            const last = (await res.text()).match(/^data: .*$/gm)!.at(-1)!;
+            const { result } = JSON.parse(last.slice(6));
+            return { text: result.content[0].text as string, isError: !!result.isError };
+        },
+    };
+}
+
+test('on the user’s own computer the same rules hold', async ({ request }) => {
+    expect((await request.post('/api/ai/cli', { data: { tool: 'claude' } })).status()).toBe(401);
+    await onServer(`mkdir -p ${DIR}/here`);
+    const p = await startHere('alice');
+    expect(sql(`select count(*) from "AiAgentRun" where "tokenHash"='${p.token}'`)).toBe('0');
+    expect((await p.call('run_command', run(`ls ${DIR}`))).text).toContain('here');
+
+    const done = p.call('run_command', run(`rm -r ${DIR}/here`));
+    const step = await nextStep(p.id);
+    expect((await waiting(p.id, 'bob')).status).toBe(404);
+    expect(await answer(step.id, { answer: 'allow' }, 'bob')).toBe(409);
+    expect(await onServer(`ls ${DIR}`)).toContain('here');
+    expect(await answer(step.id, { answer: 'deny' })).toBe(200);
+    expect((await done).isError).toBe(true);
+    expect(await onServer(`ls ${DIR}`)).toContain('here');
+
+    const bob = await startHere('bob');
+    expect((await bob.call('run_command', run('id'))).text).toContain('no such server');
+
+    // Signing out or locking stops it; so does the program's end, for good.
+    const alice = `"userId"='${state().aliceId}'`;
+    sql(`update "Session" set "lockedAt"=now() where ${alice}`);
+    expect(await p.ping()).toBe(401);
+    sql(`update "Session" set "lockedAt"=null where ${alice}`);
+    expect(await p.ping()).toBe(200);
+    expect((await p.mcp('DELETE', undefined, { origin: BASE })).status).toBe(403);
+    expect((await p.mcp('DELETE')).status).toBe(204);
+    expect(await p.ping()).toBe(401);
+    expect(await bob.ping()).toBe(200);
+    await bob.mcp('DELETE');
+});
+
+test('the panel in the desktop app: install hint, start here, approve, end', async ({ page }) => {
+    const { sshServerId, aliceId } = state();
+    await onServer(`mkdir -p ${DIR}/desktop`);
+    const alice = await signedIn('alice');
+    sql(`delete from "PersistentSession" where "userId"='${aliceId}'`);
+    await alice.post('/api/sessions', {
+        data: { sessionId: randomUUID(), serverId: sshServerId, serverName: 'ssh-box' },
+    });
+    // The desktop app's bridge, without a program behind it.
+    await page.addInitScript(() => {
+        const w = window as unknown as Record<string, unknown>;
+        const log: unknown[][] = [];
+        const exits = new Map<string, (code: number) => void>();
+        // The app opens a local terminal once per launch; that was before.
+        sessionStorage.setItem('electron-local-auto-opened', '1');
+        w.cliLog = log;
+        w.cliInstalled = false;
+        w.electronAPI = {
+            isElectron: true,
+            cliAgent: {
+                tools: async () => ({ claude: w.cliInstalled, codex: false }),
+                start: async (id: string, opts: object) => {
+                    log.push(['start', id, opts]);
+                    return { success: true };
+                },
+            },
+            localTerminal: {
+                create: async () => ({ success: false, error: 'not a shell' }),
+                write: () => {},
+                resize: () => {},
+                kill: (id: string) => log.push(['kill', id]),
+                onData: (_id: string, cb: (s: string) => void) => {
+                    setTimeout(() => cb('Program on this computer'), 200);
+                    return () => {};
+                },
+                onExit: (id: string, cb: (code: number) => void) => {
+                    exits.set(id, cb);
+                    return () => {};
+                },
+            },
+        };
+    });
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await signInPage(page, 'alice');
+    await page.goto(`${BASE}/panel/sessions`);
+    await page.getByRole('button', { name: 'Ask AI', exact: true }).first().click();
+    await page.getByRole('combobox', { name: 'Which AI to use' }).click();
+    await page.getByRole('option', { name: 'Claude Code' }).click();
+    // Not on this computer, but this Termi has a runner: that one, then.
+    await expect(page.getByText('It runs on the Termi server')).toBeVisible();
+    await page.route('**/api/ai/status', async (route) => {
+        const res = await route.fetch();
+        const body = await res.json();
+        await route.fulfill({ json: { ...body, data: { ...body.data, cliTools: [] } } });
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Ask AI', exact: true }).first().click();
+    await expect(page.getByText("Claude Code isn't installed on this computer")).toBeVisible();
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/here-missing.png` });
+    await page.evaluate(() => ((window as unknown as Record<string, unknown>).cliInstalled = true));
+    await page.getByRole('button', { name: 'Check again' }).click();
+    await expect(page.getByText('It runs on this computer')).toBeVisible();
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/here-start.png` });
+    await page.getByRole('button', { name: 'Start Claude Code' }).click();
+    await expect(page.locator('.xterm-rows').last()).toContainText('Program on this computer');
+
+    const log = () =>
+        page.evaluate(() => (window as unknown as { cliLog: [string, string, never][] }).cliLog);
+    const [, id, opts] = (await log()).filter(([what]) => what === 'start').at(-1)!;
+    const { tool, token } = opts as { tool: string; token: string };
+    expect(tool).toBe('claude');
+    const mcp = (message: object) =>
+        fetch(`${BASE}/api/mcp`, {
+            method: 'POST',
+            headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }),
+        });
+    const done = mcp({
+        method: 'tools/call',
+        params: { name: 'run_command', arguments: run(`rm -r ${DIR}/desktop`) },
+    }).then((r) => r.text());
+    const card = page.getByRole('region', { name: 'Waiting for your answer' });
+    await expect(card).toContainText(`rm -r ${DIR}/desktop`);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/here-approve.png` });
+    await card.getByRole('button', { name: 'Allow once' }).click();
+    await done;
+    expect(await onServer(`ls ${DIR}`)).not.toContain('desktop');
+
+    await page.getByRole('button', { name: 'End session' }).click();
+    await expect(page.getByRole('button', { name: 'Start Claude Code' })).toBeVisible();
+    expect(await log()).toContainEqual(['kill', id]);
+    await expect.poll(async () => (await mcp({ method: 'ping' })).status).toBe(401);
+});

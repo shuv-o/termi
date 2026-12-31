@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
-**Upgrading:** two new database migrations (applied when the web image starts). Update the web app and the gateway together. Claude Code and Codex are off until you add the runner ([deploy/RUNNER.md](deploy/RUNNER.md)). The Docker Compose commands you use still work. To switch to the new setup script, run `./deploy/setup.sh`: it keeps your `.env` and database (add `--prebuilt` if you use the published images). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat`; it sends something at least every 15 seconds.
+**Upgrading:** three new database migrations (applied when the web image starts). Update the web app and the gateway together. In the browser, Claude Code and Codex are off until you add the runner ([deploy/RUNNER.md](deploy/RUNNER.md)); the new desktop app needs no runner. The Docker Compose commands you use still work. To switch to the new setup script, run `./deploy/setup.sh`: it keeps your `.env` and database (add `--prebuilt` if you use the published images). The agent is off for every server until its owner turns it on. If a proxy in front of Termi cuts long responses, allow streaming on `/api/ai/chat` and `/api/mcp`; they send something at least every 15 seconds.
 
 ### Added
 
@@ -20,7 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   - They work only through Termi, under the assistant's rules: looking runs by itself; changes wait for your answer on a card below the window; deletes, `sudo`, files and anything unusual always ask; everything is in the audit log. Their own command and file tools are off.
   - Everyone signs in inside the program with their own account and has their own Linux user and private folder there, with no way to other users, Termi's keys or the private network. Codex takes an OpenAI API key, not a ChatGPT plan, because of OpenAI's terms.
   - Each user's sessions share a memory and processor limit (`RUNNER_USER_MEMORY_MB`, `RUNNER_USER_CPUS`), so one person can't slow it down for the others.
-  - A reload or a lost connection returns to the same session. Signing out, locking the app or ending the session ends its access.
+  - **In the desktop app they run on your own computer**, using the copy you installed, with no runner needed. Your sign-in stays with you, and Codex can use a ChatGPT plan there. The same rules, approvals and audit log apply, and they can't use your computer's files or commands from the panel. If one isn't installed, the panel uses the runner when there is one, or shows how to install it. Closing or reloading the app ends the session.
+  - On the runner, a reload or a lost connection returns to the same session. Signing out, locking the app or ending the session ends its access.
 
 ### Changed
 

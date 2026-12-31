@@ -1087,8 +1087,10 @@ model AiAgentRun {
   serverId         String?
   /// Null for Claude Code / Codex, which keep their own history.
   conversationId   String?
-  /// "claude" | "codex": a session on the runner. Null for Termi's assistant.
+  /// "claude" | "codex": a session of that program. Null for Termi's assistant.
   tool             String?
+  /// It runs in the desktop app on the user's computer, not on the runner.
+  local            Boolean   @default(false)
   /// What that session proves itself with at /api/mcp (SHA-256).
   tokenHash        String?   @unique
   /// "running" | "stopping" | "ended"

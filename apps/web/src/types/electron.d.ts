@@ -91,6 +91,16 @@ interface ElectronTunnelAPI {
     onClosed?: (cb: (info: { id: string; reason: string }) => void) => () => void;
 }
 
+interface ElectronCliAgentAPI {
+    /** Which of them the user has installed. */
+    tools: () => Promise<Record<'claude' | 'codex', boolean>>;
+    /** Starts one as local terminal `id`; the token is from POST /api/ai/cli. */
+    start: (
+        id: string,
+        opts: { tool: 'claude' | 'codex'; token: string; cols: number; rows: number },
+    ) => Promise<{ success: boolean; error?: string }>;
+}
+
 interface ElectronAPI {
     isElectron: true;
     /** The host OS platform, e.g. 'darwin' | 'win32' | 'linux' (from process.platform). */
@@ -102,6 +112,8 @@ interface ElectronAPI {
     /** Subscribe to app commands from the native "Shell" menu. Returns an unsubscribe fn. */
     onCommand?: (cb: (command: AppCommand) => void) => () => void;
     localTerminal: ElectronLocalTerminalAPI;
+    /** Claude Code and Codex, installed on this computer (newer shells). */
+    cliAgent?: ElectronCliAgentAPI;
     /** Native passkey bridge (macOS only). */
     passkey?: ElectronPasskeyAPI;
     /** Local port-forward bridge (desktop shell only). */

@@ -16,9 +16,16 @@ interface LocalTerminalProps {
     connectionToken?: string;
     /** Cloud mode: gateway WebSocket base URL */
     gatewayUrl?: string;
+    /** Desktop: start something else than the user's shell as terminal `tabId`. */
+    start?: StartLocal;
     onReady?: () => void;
     onExit?: (code: number) => void;
 }
+
+type StartLocal = (size: {
+    cols: number;
+    rows: number;
+}) => Promise<{ success: boolean; error?: string }>;
 
 type SetStatus = (s: 'starting' | 'ready' | 'exited' | 'error') => void;
 
@@ -31,6 +38,7 @@ function setupElectronTerminal(
     setStatus: SetStatus,
     onReadyRef: MutableRefObject<(() => void) | undefined>,
     onExitRef: MutableRefObject<((code: number) => void) | undefined>,
+    start?: StartLocal,
 ): () => void {
     const api = window.electronAPI?.localTerminal;
     if (!api) {
@@ -40,14 +48,15 @@ function setupElectronTerminal(
 
     const { cols, rows } = terminal;
 
-    api.create(tabId, { cols, rows }).then((result) => {
+    const started = start ? start({ cols, rows }) : api.create(tabId, { cols, rows });
+    void started.then((result) => {
         if (result.success) {
             setStatus('ready');
             onReadyRef.current?.();
         } else {
             setStatus('error');
             terminal.write(
-                `\r\n\x1b[31mFailed to start shell: ${result.error ?? 'unknown error'}\x1b[0m\r\n`,
+                `\r\n\x1b[31mFailed to start${start ? '' : ' shell'}: ${result.error ?? 'unknown error'}\x1b[0m\r\n`,
             );
         }
     });
@@ -55,7 +64,9 @@ function setupElectronTerminal(
     const unsubData = api.onData(tabId, (data: string) => terminal.write(data));
     const unsubExit = api.onExit(tabId, (code: number) => {
         setStatus('exited');
-        terminal.write(`\r\n\x1b[33mShell exited (code ${code}).\x1b[0m\r\n`);
+        terminal.write(
+            `\r\n\x1b[33m${start ? 'It has ended' : 'Shell exited'} (code ${code}).\x1b[0m\r\n`,
+        );
         onExitRef.current?.(code);
     });
 
@@ -179,6 +190,7 @@ export default function LocalTerminal({
     tabId,
     connectionToken,
     gatewayUrl,
+    start,
     onReady,
     onExit,
     onSearchReady,
@@ -227,7 +239,7 @@ export default function LocalTerminal({
         fit.fit();
 
         const cleanup = isElectron
-            ? setupElectronTerminal(tabId, terminal, fit, setStatus, onReadyRef, onExitRef)
+            ? setupElectronTerminal(tabId, terminal, fit, setStatus, onReadyRef, onExitRef, start)
             : setupWebSocketTerminal(
                   tabId,
                   terminal,

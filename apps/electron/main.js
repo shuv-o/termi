@@ -411,6 +411,11 @@ function createWindow(appUrl) {
     });
     setupSerialPorts(win);
 
+    // Claude Code and Codex end with the page that shows them.
+    win.webContents.on('did-navigate', stopCliAgents);
+    win.webContents.on('render-process-gone', stopCliAgents);
+    win.on('closed', stopCliAgents);
+
     if (isMaximized) win.maximize();
 
     // Persist size/position/maximised state as the user changes them.
@@ -655,6 +660,19 @@ ipcMain.on('local-terminal:kill', (event, id) => {
         } catch (_) {}
         localPtys.delete(id);
     }
+});
+
+// Claude Code and Codex, installed by the user on this computer.
+const { registerCliAgent } = require('./cli-agent');
+const stopCliAgents = registerCliAgent(ipcMain, {
+    remoteUrl: REMOTE_URL,
+    guard: assertTrustedSender,
+    nodePty,
+    ptys: localPtys,
+    send: (...message) => {
+        if (win && !win.isDestroyed()) win.webContents.send(...message);
+    },
+    dir: path.join(app.getPath('userData'), 'cli-agent'),
 });
 
 //   Tunnel bridge IPC (port-forward tunnels, bound locally for desktop)  ─

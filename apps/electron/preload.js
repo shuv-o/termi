@@ -61,6 +61,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
             return () => ipcRenderer.removeListener('local-terminal:exit', handler);
         },
     },
+    // Claude Code and Codex, installed on this computer. Once started, a session
+    // is a local terminal: use localTerminal for the rest.
+    cliAgent: {
+        tools: () => ipcRenderer.invoke('cli-agent:tools'),
+        start: (id, opts) => ipcRenderer.invoke('cli-agent:start', id, opts),
+    },
     // Device mode: SSH, file transfer and tunnels to the user's own servers
     // through the app's own gateway. Sockets are opened and held by the main
     // process; the page only exchanges frames for the ids it chose.

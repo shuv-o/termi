@@ -2,6 +2,8 @@
 
 Termi can offer Claude Code and Codex in the side panel, beside a terminal. They run in an optional service, the **runner** (`apps/runner`), so nothing is installed on the servers people work on. Users sign in with their own account, and the programs reach servers only through Termi: looking runs by itself, changes wait for the user's answer, and everything is in the audit log.
 
+The desktop app doesn't need it: there, Claude Code and Codex run on the user's own computer, from the copy they installed, and use the runner only if they have none.
+
 ## Read this first
 
 - **Your agreement with Anthropic.** Offering Claude Code to others requires that you accept Anthropic's [Commercial Terms](https://www.anthropic.com/legal/commercial-terms), leave the program and its sign-in methods as they are, and let each user sign in and pay for themselves ([details](https://code.claude.com/docs/en/legal-and-compliance)). Termi is built to that; accepting the terms is up to you.

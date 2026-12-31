@@ -181,7 +181,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
             },
             {
                 name: 'Claude Code and Codex',
-                body: 'Prefer the tool you already use? Start Claude Code or Codex beside the terminal and sign in with your own account. It runs on the Termi server, so nothing is installed on yours, and works on every server you allow, asking before it changes anything.',
+                body: 'Prefer the tool you already use? Start Claude Code or Codex beside the terminal and sign in with your own account. It runs on the Termi server or, in the desktop app, on your own computer, so nothing is installed on your servers. It works on every server you allow, asking before it changes anything.',
                 keywords: 'claude code codex subscription api key coding agent',
             },
             {

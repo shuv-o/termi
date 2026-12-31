@@ -3853,6 +3853,7 @@ export const AiAgentRunScalarFieldEnum = {
   serverId: 'serverId',
   conversationId: 'conversationId',
   tool: 'tool',
+  local: 'local',
   tokenHash: 'tokenHash',
   status: 'status',
   allowedServerIds: 'allowedServerIds',

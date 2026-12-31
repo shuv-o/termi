@@ -14,10 +14,17 @@ import { AgentConsent } from './AgentAccess';
 import { AgentStep } from './AgentStep';
 
 const SSHTerminal = dynamic(() => import('@/components/terminal/SSHTerminal'), { ssr: false });
+const LocalTerminal = dynamic(() => import('@/components/terminal/LocalTerminal'), { ssr: false });
+
+/** Where the program runs; 'missing' is nowhere, 'looking' not known yet. */
+type Place = 'here' | 'server' | 'missing' | 'looking';
 
 interface Shell {
     id: string;
-    grant: ConnectionGrant;
+    /** On the Termi server: the way to it. */
+    grant?: ConnectionGrant;
+    /** On this computer: what the program proves itself with. */
+    mcpToken?: string;
     /** Found again after a reload, rather than started here. */
     resume: boolean;
 }
@@ -41,11 +48,14 @@ const remembered = (key: string) => {
 
 /**
  * Claude Code or Codex in the side panel. The program runs on the Termi
- * server, never on the user's own (see lib/ai/cli-tools.ts); this shows its
- * terminal and, below it, what Termi asks before anything runs on a server.
+ * server or, in the desktop app, on this computer, never on the servers it
+ * works on (see lib/ai/cli-tools.ts); this shows its terminal and, below it,
+ * what Termi asks before anything runs on a server.
  */
 export function CliAgent({
     tool,
+    place,
+    lookAgain,
     paneId,
     serverId,
     serverName,
@@ -53,6 +63,9 @@ export function CliAgent({
     setEnabled,
 }: {
     tool: CliToolId;
+    place: Place;
+    /** Look again whether it is installed here. */
+    lookAgain: () => Promise<void>;
     paneId: string;
     /** The server that is open beside it. */
     serverId: string;
@@ -96,10 +109,33 @@ export function CliAgent({
         [connect, key],
     );
 
+    /** On this computer. A reload ends it, so there is nothing to remember. */
+    const openHere = async () => {
+        setStarting(true);
+        setError(null);
+        setEnded(false);
+        try {
+            const res = await fetch('/api/ai/cli', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ tool, serverId }),
+            });
+            const body = await res.json().catch(() => null);
+            if (!res.ok) throw new Error(body?.error);
+            const { sessionId, mcpToken } = body.data;
+            setShell({ id: sessionId, mcpToken, resume: false });
+        } catch (err) {
+            setError((err as Error).message || 'Could not start it.');
+        } finally {
+            setStarting(false);
+        }
+    };
+
     // A terminal that reconnected as a new shell keeps its session.
+    const onServer = !!shell?.grant;
     useEffect(() => {
-        if (id && !ended) remember(key, id);
-    }, [key, id, ended]);
+        if (id && onServer && !ended) remember(key, id);
+    }, [key, id, onServer, ended]);
 
     // After a reload: back to the session that is still running.
     const looked = useRef(false);
@@ -166,29 +202,44 @@ export function CliAgent({
         return (
             <div className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1">
-                    <SSHTerminal
-                        key={shell.id}
-                        protocol="cli"
-                        sessionId={shell.id}
-                        resume={shell.resume}
-                        serverId="cli"
-                        connectionToken={shell.grant.token}
-                        gatewayUrl={shell.grant.gatewayUrl ?? undefined}
-                        renewToken={renewToken}
-                        onWebSocketCreated={(s) => {
-                            if (s) ws.current = s;
-                        }}
-                        onSessionNotFound={() => {
-                            remember(key, null);
-                            if (shell.resume) setShell(null);
-                            else setEnded(true);
-                        }}
-                        onDisconnect={() => {
-                            remember(key, null);
-                            setEnded(true);
-                        }}
-                        onError={setError}
-                    />
+                    {shell.mcpToken ? (
+                        <LocalTerminal
+                            key={shell.id}
+                            tabId={shell.id}
+                            start={(size) =>
+                                window.electronAPI!.cliAgent!.start(shell.id, {
+                                    tool,
+                                    token: shell.mcpToken!,
+                                    ...size,
+                                })
+                            }
+                            onExit={() => setEnded(true)}
+                        />
+                    ) : (
+                        <SSHTerminal
+                            key={shell.id}
+                            protocol="cli"
+                            sessionId={shell.id}
+                            resume={shell.resume}
+                            serverId="cli"
+                            connectionToken={shell.grant!.token}
+                            gatewayUrl={shell.grant!.gatewayUrl ?? undefined}
+                            renewToken={renewToken}
+                            onWebSocketCreated={(s) => {
+                                if (s) ws.current = s;
+                            }}
+                            onSessionNotFound={() => {
+                                remember(key, null);
+                                if (shell.resume) setShell(null);
+                                else setEnded(true);
+                            }}
+                            onDisconnect={() => {
+                                remember(key, null);
+                                setEnded(true);
+                            }}
+                            onError={setError}
+                        />
+                    )}
                 </div>
                 {(steps.length > 0 || consent) && (
                     <div
@@ -225,18 +276,49 @@ export function CliAgent({
         );
     }
 
+    if (place === 'looking')
+        return (
+            <p role="status" className="p-4 text-sm text-muted-foreground">
+                Looking for {t.name} on this computer
+            </p>
+        );
+    if (place === 'missing')
+        return (
+            <div className="space-y-4 p-4 text-sm">
+                <div className="space-y-1.5">
+                    <p className="font-medium">{t.name} isn&apos;t installed on this computer</p>
+                    <p className="text-muted-foreground">
+                        Install it, then come back. Nothing is installed on your servers.
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    <Button size="sm" asChild>
+                        <a href={t.install} target="_blank" rel="noreferrer">
+                            How to install it
+                        </a>
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => void lookAgain()}>
+                        Check again
+                    </Button>
+                </div>
+            </div>
+        );
+    const here = place === 'here';
+
     return (
         <form
             className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm"
             onSubmit={(e) => {
                 e.preventDefault();
-                void open(crypto.randomUUID(), false);
+                void (here ? openHere() : open(crypto.randomUUID(), false));
             }}
         >
             <div className="space-y-1.5">
                 <p className="font-medium">Use {t.name} on your servers</p>
                 <p className="text-muted-foreground">
-                    It runs on the Termi server, so nothing is installed on yours. {t.signIn}
+                    {here
+                        ? `It runs on this computer, so nothing is installed on your servers. ${t.localSignIn}`
+                        : `It runs on the Termi server, so nothing is installed on yours. ${t.signIn}`}
                 </p>
             </div>
             <div className="space-y-2">
@@ -264,11 +346,19 @@ export function CliAgent({
                     It looks around by itself. Changes wait for your answer below its window, and
                     everything it runs is logged.
                 </li>
-                <li>
-                    Your sign-in and its history are kept on the Termi server in your own private
-                    folder, apart from other users. The people who run this Termi could technically
-                    open it. Type /logout in {t.name} to remove your sign-in.
-                </li>
+                {here ? (
+                    <li>
+                        Your sign-in stays on this computer: Termi never sees it. {t.name}{' '}
+                        can&apos;t use this computer&apos;s files or commands from here, and
+                        reloading or closing Termi ends the session.
+                    </li>
+                ) : (
+                    <li>
+                        Your sign-in and its history are kept on the Termi server in your own
+                        private folder, apart from other users. The people who run this Termi could
+                        technically open it. Type /logout in {t.name} to remove your sign-in.
+                    </li>
+                )}
             </ul>
         </form>
     );

@@ -16,16 +16,18 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { CLI_TOOLS, type CliToolId } from '@/lib/ai/cli-tools';
+import { CLI_TOOL_IDS, CLI_TOOLS, type CliToolId } from '@/lib/ai/cli-tools';
 import { useAgentServers } from '@/lib/ai/useAgentServers';
 import { useAiStatus, useAssistant } from '@/lib/ai/useAssistant';
+import { useLocalCli } from '@/lib/ai/useLocalCli';
 import { AgentConsent } from './AgentAccess';
 import { AiMessageView } from './AiReply';
 import { CliAgent } from './CliAgent';
 
 /**
  * AI, docked beside a terminal: Termi's assistant, or Claude Code / Codex
- * running on the Termi server. Either works on the user's servers from there.
+ * running on the Termi server or, in the desktop app, on the user's computer.
+ * Either works on the user's servers from there.
  *
  * The assistant can attach the recent output (on by default); the server
  * removes secrets before anything leaves Termi. On the user's own servers it
@@ -79,8 +81,10 @@ export default function AskAiPanel({
     const [asking, setAsking] = useState(false);
     const [accessError, setAccessError] = useState<string | null>(null);
     const [engine, setEngine] = useState<Engine>(savedEngine);
+    // The desktop app can run the user's own; elsewhere it takes the runner.
+    const local = useLocalCli(engine !== 'termi');
     // One chosen earlier may not be offered (any more).
-    const offered = status?.cliTools ?? [];
+    const offered = local.possible ? CLI_TOOL_IDS : (status?.cliTools ?? []);
     const shown: Engine = engine !== 'termi' && offered.includes(engine) ? engine : 'termi';
     const onWideRef = useRef(onWide);
     onWideRef.current = onWide;
@@ -158,6 +162,18 @@ export default function AskAiPanel({
                     >
                         <CliAgent
                             tool={tool}
+                            place={
+                                !local.possible
+                                    ? 'server'
+                                    : !local.installed
+                                      ? 'looking'
+                                      : local.installed[tool]
+                                        ? 'here'
+                                        : status.cliTools.includes(tool)
+                                          ? 'server'
+                                          : 'missing'
+                            }
+                            lookAgain={local.look}
                             paneId={paneId}
                             serverId={serverId}
                             serverName={serverName}

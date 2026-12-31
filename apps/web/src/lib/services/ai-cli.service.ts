@@ -1,6 +1,7 @@
 /**
- * Claude Code and Codex sessions: programs on the Termi server that work on
- * the user's servers.
+ * Claude Code and Codex sessions: programs on the Termi server (apps/runner)
+ * or, in the desktop app, on the user's own computer, that work on the user's
+ * servers.
  *
  * A session is an AiAgentRun with a `tool`. The program gets a random token
  * for it and calls /api/mcp; each call is checked against the session, the
@@ -11,7 +12,7 @@
  * own sign-in.
  */
 
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import { prisma } from '@/lib/db';
 import { TOOLS, type StepContent, type StepView } from '@/lib/ai/agent/tools';
 import { CLI_TOOL_IDS, CLI_TOOLS, type CliToolId } from '@/lib/ai/cli-tools';
@@ -36,7 +37,7 @@ import { getRunnableServers } from './broadcast.service';
 const MAX_CALL_MS = 65 * 60_000;
 const MAX_CALLS_AT_ONCE = 4;
 
-/** What this deployment offers (AI_CLI_TOOLS), in our order. */
+/** What this deployment's runner offers (AI_CLI_TOOLS), in our order. */
 export function cliTools(): CliToolId[] {
     const wanted = (process.env.AI_CLI_TOOLS ?? '').toLowerCase().split(/[\s,]+/);
     return CLI_TOOL_IDS.filter((t) => wanted.includes(t));
@@ -74,6 +75,30 @@ export async function openCliSession(
     }
 
     // How many may be open at once is up to the runner, which knows.
+    return { mcpToken: await createSession(userId, sid, { ...o, local: false }) };
+}
+
+/**
+ * Start a session for the program on the user's own computer. It needs no
+ * runner, and gives them nothing their sign-in can't already do here.
+ */
+export async function openLocalCliSession(
+    userId: string,
+    sid: string,
+    o: { tool: CliToolId; serverId?: string },
+): Promise<{ sessionId: string; mcpToken: string }> {
+    const sessionId = randomUUID();
+    return {
+        sessionId,
+        mcpToken: await createSession(userId, sid, { ...o, sessionId, local: true }),
+    };
+}
+
+async function createSession(
+    userId: string,
+    sid: string,
+    o: { tool: CliToolId; sessionId: string; serverId?: string; local: boolean },
+): Promise<string> {
     // Only their own server is worth naming to the program.
     const server = o.serverId
         ? await prisma.server.findFirst({
@@ -88,11 +113,12 @@ export async function openCliSession(
             userId,
             sessionId: sid,
             tool: o.tool,
+            local: o.local,
             serverId: server?.id ?? null,
             tokenHash: hash(mcpToken),
         },
     });
-    return { mcpToken };
+    return mcpToken;
 }
 
 export async function endCliSession(userId: string, runId: string): Promise<boolean> {
@@ -158,9 +184,9 @@ export async function cliSessionFor(token: string): Promise<CliSession | null> {
     if (!/^[\w-]{43}$/.test(token)) return null;
     const run = await prisma.aiAgentRun.findFirst({
         where: { tokenHash: hash(token), ...liveCliRun() },
-        select: { id: true, userId: true, tool: true, serverId: true },
+        select: { id: true, userId: true, tool: true, local: true, serverId: true },
     });
-    if (!run || !cliTools().includes(run.tool as CliToolId)) return null;
+    if (!run || !(run.local || cliTools().includes(run.tool as CliToolId))) return null;
     if (!(await mayContinue(run.id, null))) return null;
     return {
         runId: run.id,
