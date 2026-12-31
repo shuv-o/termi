@@ -1,0 +1,47 @@
+# The runner (Claude Code and Codex) as a Dokploy "Compose" service, next to a
+# web app and gateway that Dokploy already runs. See RUNNER.md.
+#
+# Not as a Dokploy "Application": the runner needs the capabilities below.
+# Don't give it a domain or a port. Keep it in step with the runner in
+# ../docker-compose.yml.
+
+services:
+  runner:
+    build:
+      context: ../apps/runner
+      args:
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+        CODEX_VERSION: ${CODEX_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      AGENT_RUNNER_SECRET: ${AGENT_RUNNER_SECRET:?set it in the Environment tab, the same as on the gateway}
+      WEB_INTERNAL_URL: ${WEB_INTERNAL_URL:?set it in the Environment tab, for example http://your-web-app:22080}
+      RUNNER_MAX_SESSIONS: ${RUNNER_MAX_SESSIONS:-20}
+      # For each person, all their sessions together.
+      RUNNER_USER_MEMORY_MB: ${RUNNER_USER_MEMORY_MB:-1536}
+      RUNNER_USER_CPUS: ${RUNNER_USER_CPUS:-1}
+    volumes:
+      # People's sign-ins and histories. Treat backups of it like passwords.
+      - runner-data:/data
+    networks:
+      default:
+        # The gateway's AGENT_RUNNER_URL: ws://termi-runner:22082
+        aliases: [termi-runner]
+    read_only: true
+    tmpfs: ["/tmp:size=64m", "/run:size=16m"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, SETPCAP, KILL, NET_ADMIN]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 2048
+    # For everyone together. RUNNER_CPUS: cores, 0 for no limit.
+    mem_limit: ${RUNNER_MEMORY:-4g}
+    cpus: ${RUNNER_CPUS:-0}
+    cpu_shares: 512
+
+volumes:
+  runner-data:
+
+networks:
+  default:
+    name: dokploy-network
+    external: true

@@ -38,6 +38,15 @@ With another deploy tool, build `apps/runner/Dockerfile` (context `apps/runner`)
 
 The runner refuses to start without the `NET_ADMIN` capability: it uses it to close your private network to the programs.
 
+### Dokploy
+
+Create a **Compose** service, not an Application, which can't give the runner its capabilities:
+
+1. Source: this repository. Compose path: `deploy/docker-compose.runner.dokploy.yml`.
+2. Its Environment tab: `AGENT_RUNNER_SECRET`, and `WEB_INTERNAL_URL=http://<web app's service name>:22080`.
+3. The gateway: the same `AGENT_RUNNER_SECRET`, and `AGENT_RUNNER_URL=ws://termi-runner:22082`. The web app: `AI_CLI_TOOLS=claude,codex`.
+4. Deploy all three. The runner's log ends with `[runner] Listening on 22082`.
+
 ## Settings
 
 | Variable                                              | Default                   | Description                                                                                   |
